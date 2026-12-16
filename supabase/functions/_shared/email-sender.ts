@@ -9,7 +9,9 @@
  * guardachuvavip.com é verificado de verdade (SPF/DKIM/DMARC); o domínio
  * antigo estava só "parcialmente verificado" e caía em spam.
  */
-export const FROM_EMAIL = "Vivenpro <rastreio@guardachuvavip.com>";
+/** Marca exibida nos e-mails: a plataforma de rastreio (a loja antiga saiu do ar). */
+export const EMAIL_BRAND = "ConX Brasil Express";
+export const FROM_EMAIL = `${EMAIL_BRAND} <rastreio@guardachuvavip.com>`;
 export const REPLY_TO = "rastreio@guardachuvavip.com";
 
 /**

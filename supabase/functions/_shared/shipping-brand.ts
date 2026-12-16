@@ -96,8 +96,23 @@ export function brushEmailImage(order: unknown): string {
   return `${SITE_URL}/email/escova-${n}.jpg`;
 }
 
+export interface SellerEmailItem { name: string; image_url: string; quantity: number }
+/** Produtos enviados pelo vendedor (pedidos da plataforma de rastreio); vazio em pedidos antigos. */
+export function sellerItems(order: unknown): SellerEmailItem[] {
+  const raw = (order as { items?: unknown } | null)?.items;
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((item) => {
+    const i = item as { name?: unknown; image_url?: unknown; quantity?: unknown } | null;
+    if (!i || typeof i.name !== "string" || !i.name.trim()) return [];
+    const quantity = Number(i.quantity);
+    return [{ name: i.name.trim(), image_url: typeof i.image_url === "string" && /^https:\/\//i.test(i.image_url) ? i.image_url : "", quantity: Number.isInteger(quantity) && quantity > 0 ? quantity : 1 }];
+  });
+}
+
 /** Título da oferta + cores escolhidas: "Vivenpro · 2 guarda-chuvas dobráveis (1× Preto, 1× Rosa claro)". */
 export function offerTitleWithColors(order: Record<string, unknown>): string {
+  const seller = sellerItems(order);
+  if (seller.length) return seller.length === 1 ? seller[0].name : `${seller[0].name} e mais ${seller.length - 1} ${seller.length === 2 ? "item" : "itens"}`;
   const title = OFFER_TITLES[resolveOfferId(order)] ?? OFFER_TITLES.single;
   const colors = colorsSummary(baseOrderColors(order));
   return colors ? `${title} (${colors})` : title;
@@ -105,6 +120,8 @@ export function offerTitleWithColors(order: Record<string, unknown>): string {
 
 /** Itens da remessa em texto (usado nos e-mails) — junta kit + extras comprados. */
 export function shipmentItems(order: Record<string, unknown>): string[] {
+  const seller = sellerItems(order);
+  if (seller.length) return seller.map((i) => `${i.quantity}× ${i.name}`);
   const items = [offerTitleWithColors(order)];
   if ((order as { upsell_bottle?: boolean }).upsell_bottle) items.push(UPSELL_BOTTLE_LABEL);
   if ((order as { upsell_clarinha?: boolean }).upsell_clarinha) items.push(UPSELL_CLARINHA_LABEL);

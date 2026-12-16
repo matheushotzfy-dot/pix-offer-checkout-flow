@@ -118,8 +118,15 @@ function normalizeState(value: unknown) {
   return normalizeBrazilState(value) || "SP";
 }
 
+const STORE_CHECKOUT_CLOSED = true;
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // A loja saiu do ar em 16/12/2026: este projeto agora é a plataforma de rastreio.
+  // O código abaixo fica preservado; novos pedidos da loja antiga são recusados.
+  if (STORE_CHECKOUT_CLOSED) {
+    return new Response(JSON.stringify({ error: "Loja encerrada. Novos pedidos não são aceitos." }), { status: 410, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  }
 
   let body: OrderPayload;
   try {

@@ -18,6 +18,9 @@ export default {
         sans: ["Manrope", "ui-sans-serif", "system-ui", "sans-serif"],
         // Antigo script: agora vira o mesmo sans (os rótulos usam .eyebrow)
         hand: ["Manrope", "ui-sans-serif", "system-ui", "sans-serif"],
+        // Plataforma (página de vendas + painéis): geométrica e sóbria
+        pro: ["\"Admin Sora\"", "ui-sans-serif", "system-ui", "sans-serif"],
+        "pro-body": ["\"Admin Manrope\"", "ui-sans-serif", "system-ui", "sans-serif"],
         // Mono / scientific labels
         mono: ["\"JetBrains Mono\"", "ui-monospace", "monospace"],
       },
@@ -66,6 +69,9 @@ export default {
         // Brand palette
         ink: "hsl(var(--ink))",
         stone: "hsl(var(--stone))",
+        signal: "hsl(var(--signal))",
+        "signal-soft": "hsl(var(--signal-soft))",
+        warn: "hsl(var(--warn))",
         cobalt: {
           DEFAULT: "hsl(var(--cobalt))",
           soft: "hsl(var(--cobalt-soft))",

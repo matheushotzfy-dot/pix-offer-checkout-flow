@@ -208,6 +208,129 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_purchases: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          credits: number
+          id: string
+          package_key: string
+          pix_code: string | null
+          pix_qr_image: string | null
+          provider_order_id: string | null
+          status: string
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          credits: number
+          id?: string
+          package_key: string
+          pix_code?: string | null
+          pix_qr_image?: string | null
+          provider_order_id?: string | null
+          status?: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          credits?: number
+          id?: string
+          package_key?: string
+          pix_code?: string | null
+          pix_qr_image?: string | null
+          provider_order_id?: string | null
+          status?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_purchases_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credit_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          kind: string
+          note: string | null
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          kind: string
+          note?: string | null
+          store_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_transactions_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credit_wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          empty_notice_recorded: boolean
+          id: string
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          balance?: number
+          created_at?: string
+          empty_notice_recorded?: boolean
+          id?: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          empty_notice_recorded?: boolean
+          id?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_wallets_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: true
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       decoy_visits: {
         Row: {
           client_ip: string | null
@@ -485,12 +608,14 @@ export type Database = {
           delivery_failed_email_sent_at: string | null
           delivery_refund_email_sent_at: string | null
           delivery_second_failed_email_sent_at: string | null
+          external_reference: string | null
           fbc: string | null
           fbp: string | null
           gateway: string | null
           id: string
           idempotency_key: string | null
           is_test: boolean
+          items: Json | null
           offer_type: string
           parent_order_id: string | null
           pii_purged_at: string | null
@@ -507,6 +632,7 @@ export type Database = {
           provider_order_id: string | null
           purchase_event_sent_at: string | null
           quantity: number
+          request_payload: Json | null
           sck: string | null
           shipping_method: string | null
           source_url: string | null
@@ -514,6 +640,7 @@ export type Database = {
           status: string
           status_broadcast_claim_at: string | null
           status_broadcast_sent_at: string | null
+          store_id: string | null
           tracking_email_claim_at: string | null
           tracking_status_email_key: string | null
           tracking_status_email_sent_at: string | null
@@ -563,12 +690,14 @@ export type Database = {
           delivery_failed_email_sent_at?: string | null
           delivery_refund_email_sent_at?: string | null
           delivery_second_failed_email_sent_at?: string | null
+          external_reference?: string | null
           fbc?: string | null
           fbp?: string | null
           gateway?: string | null
           id?: string
           idempotency_key?: string | null
           is_test?: boolean
+          items?: Json | null
           offer_type: string
           parent_order_id?: string | null
           pii_purged_at?: string | null
@@ -585,6 +714,7 @@ export type Database = {
           provider_order_id?: string | null
           purchase_event_sent_at?: string | null
           quantity: number
+          request_payload?: Json | null
           sck?: string | null
           shipping_method?: string | null
           source_url?: string | null
@@ -592,6 +722,7 @@ export type Database = {
           status?: string
           status_broadcast_claim_at?: string | null
           status_broadcast_sent_at?: string | null
+          store_id?: string | null
           tracking_email_claim_at?: string | null
           tracking_status_email_key?: string | null
           tracking_status_email_sent_at?: string | null
@@ -640,12 +771,14 @@ export type Database = {
           delivery_failed_email_sent_at?: string | null
           delivery_refund_email_sent_at?: string | null
           delivery_second_failed_email_sent_at?: string | null
+          external_reference?: string | null
           fbc?: string | null
           fbp?: string | null
           gateway?: string | null
           id?: string
           idempotency_key?: string | null
           is_test?: boolean
+          items?: Json | null
           offer_type?: string
           parent_order_id?: string | null
           pii_purged_at?: string | null
@@ -662,6 +795,7 @@ export type Database = {
           provider_order_id?: string | null
           purchase_event_sent_at?: string | null
           quantity?: number
+          request_payload?: Json | null
           sck?: string | null
           shipping_method?: string | null
           source_url?: string | null
@@ -669,6 +803,7 @@ export type Database = {
           status?: string
           status_broadcast_claim_at?: string | null
           status_broadcast_sent_at?: string | null
+          store_id?: string | null
           tracking_email_claim_at?: string | null
           tracking_status_email_key?: string | null
           tracking_status_email_sent_at?: string | null
@@ -696,6 +831,13 @@ export type Database = {
             columns: ["parent_order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
             referencedColumns: ["id"]
           },
         ]
@@ -870,6 +1012,118 @@ export type Database = {
           },
         ]
       }
+      stores: {
+        Row: {
+          api_key: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          api_key?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          api_key?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      support_messages: {
+        Row: {
+          author: string
+          author_user_id: string | null
+          body: string
+          created_at: string
+          id: string
+          image_path: string | null
+          ticket_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author: string
+          author_user_id?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          ticket_id: string
+        }
+        Update: {
+          author?: string
+          author_user_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          created_at: string
+          id: string
+          last_message_at: string
+          status: string
+          store_id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          status?: string
+          store_id: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          status?: string
+          store_id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -987,11 +1241,51 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_logs: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          id: string
+          payload: Json | null
+          status: string
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          payload?: Json | null
+          status: string
+          store_id: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          payload?: Json | null
+          status?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_logs_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      admin_adjust_credits: {
+        Args: { p_amount: number; p_note: string; p_store_id: string }
+        Returns: number
+      }
       admin_decoy_stats: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -1078,9 +1372,21 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      close_own_support_ticket: {
+        Args: { p_ticket_id: string }
+        Returns: boolean
+      }
       complete_refund_request: {
         Args: { p_admin_id: string; p_reference: string; p_request_id: string }
         Returns: undefined
+      }
+      consume_credit_and_create_order: {
+        Args: { p: Json; p_store_id: string }
+        Returns: Json
+      }
+      credit_purchase_paid: {
+        Args: { p_purchase_id: string }
+        Returns: boolean
       }
       delete_email: {
         Args: { message_id: number; queue_name: string }
@@ -1099,6 +1405,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      ingest_credit_available: {
+        Args: { p_store_id: string }
         Returns: boolean
       }
       issue_absence_refund: {
@@ -1146,6 +1456,10 @@ export type Database = {
         }
         Returns: number
       }
+      open_support_ticket: {
+        Args: { p_body: string; p_image_path?: string; p_title: string }
+        Returns: string
+      }
       purge_unpaid_order_pii: {
         Args: { older_than_hours?: number }
         Returns: number
@@ -1157,6 +1471,10 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      remove_test_order: {
+        Args: { p_order_id: string; p_store_id: string }
+        Returns: number
       }
       request_refund_review: {
         Args: {
@@ -1190,6 +1508,32 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      store_order_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cancelled: number
+          delivered: number
+          last_30_days: number
+          total: number
+        }[]
+      }
+      store_orders: {
+        Args: { p_before?: string; p_limit?: number }
+        Returns: {
+          address_city: string
+          address_state: string
+          amount_cents: number
+          created_at: string
+          customer_name: string
+          delivered_at: string
+          external_reference: string
+          id: string
+          items: Json
+          quantity: number
+          status: string
+          tracking_code: string
+        }[]
       }
       submit_refund_before_absence_return: {
         Args: {

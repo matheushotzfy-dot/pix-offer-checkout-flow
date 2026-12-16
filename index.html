@@ -6,12 +6,12 @@
 
 
     <meta name="theme-color" content="#1d4ed8" />
-    <title>Vivenpro · Guarda-chuva Dobrável com Cabo Gancho</title>
-    <meta name="description" content="Guarda-chuva dobrável Vivenpro: cabo gancho mosquetão, abertura automática, leve e impermeável. 5 cores, a partir de R$ 19,99 com envio para todo o Brasil.">
-    <meta name="author" content="Vivenpro" />
+    <title>conX API · Rastreio de pedidos para lojas online</title>
+    <meta name="description" content="Conecte o checkout da sua loja ao conX API: cada pedido ganha uma página de rastreio com produto, foto, endereço e etapas da entrega.">
+    <meta name="author" content="ConX Brasil Express" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Vivenpro · Guarda-chuva Dobrável com Cabo Gancho" />
-    <meta property="og:description" content="Compacto, leve e sempre à mão: pendura na mochila e abre num clique. Escolha entre 5 cores." />
+    <meta property="og:title" content="conX API · Rastreio de pedidos para lojas online" />
+    <meta property="og:description" content="Integração por webhook, link de acompanhamento para cada cliente e créditos por pedido rastreado." />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,92 +20,13 @@
          em 4G isso economiza o handshake (DNS + TLS) na hora de comprar. -->
     <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
     <link rel="dns-prefetch" href="%VITE_SUPABASE_URL%" />
-    <link rel="preconnect" href="https://connect.facebook.net" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.utmify.com.br" />
 
 
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" onload="this.rel='stylesheet'" />
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" /></noscript>
 
-    <!-- UTMify: captura e persiste UTMs em todos os links/checkout -->
-    <script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script>
-
-    <!-- Early server-side PageView (CAPI). Fires before React hydrates so we don't lose 4G bounces. -->
-    <script>
-    (function(){
-      try {
-        var SUPA_URL = "%VITE_SUPABASE_URL%";
-        var ANON = "%VITE_SUPABASE_PUBLISHABLE_KEY%";
-
-
-        function getCookie(name){
-          var m = document.cookie.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
-          return m ? decodeURIComponent(m[1]) : null;
-        }
-        function setCookie(name, val){
-          try { document.cookie = name + "=" + val + "; path=/; max-age=" + (60*60*24*90) + "; SameSite=Lax"; } catch(e){}
-        }
-
-        // Capture fbclid → _fbc as early as possible
-        var params = new URLSearchParams(window.location.search);
-        var fbclid = params.get("fbclid");
-        var fbc = getCookie("_fbc");
-        if (fbclid && !fbc) {
-          fbc = "fb.1." + Date.now() + "." + fbclid;
-          setCookie("_fbc", fbc);
-        }
-        var fbp = getCookie("_fbp");
-        if (!fbp) {
-          fbp = "fb.1." + Date.now() + "." + Math.floor(Math.random()*1e10);
-          setCookie("_fbp", fbp);
-        }
-
-        var href = window.location.href;
-        // Session-scoped id (shared with MetaPixelTracker.tsx) so the early and
-        // the React PageView dedupe against each other but NOT across visitors.
-        var sid = "";
-        try {
-          sid = sessionStorage.getItem("__capi_sid__") || "";
-          if (!sid) {
-            sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-            sessionStorage.setItem("__capi_sid__", sid);
-          }
-        } catch (e) {
-          sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-        }
-        var eventId = "pv_" + sid + "_" + btoa(unescape(encodeURIComponent(href))).slice(0, 16);
-
-
-        var payload = {
-          event_name: "PageView",
-          event_id: eventId,
-          source: "client-early",
-          action_source: "website",
-          source_url: href,
-          user_data: {
-            fbp: fbp,
-            fbc: fbc || undefined,
-            user_agent: navigator.userAgent
-          }
-        };
-
-        var url = SUPA_URL + "/functions/v1/meta-capi";
-        var body = JSON.stringify(payload);
-        var headers = {
-          "Content-Type": "application/json",
-          "apikey": ANON,
-          "Authorization": "Bearer " + ANON
-        };
-
-        if (window.fetch) {
-          fetch(url, { method: "POST", headers: headers, body: body, keepalive: true, mode: "cors" }).catch(function(){});
-        }
-      } catch(e){ /* never block page render */ }
-    })();
-    </script>
-
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" href="/favicon.png">
 
 </head>
   <body>

@@ -21,7 +21,7 @@ export default function Reembolso() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [result, setResult] = useState<{ request: RefundRequest; email_sent: boolean } | null>(null);
   const [validation, setValidation] = useState("");
-  useEffect(() => { document.title = "Cancelamento e reembolso — Vivenpro"; }, []);
+  useEffect(() => { document.title = "Cancelamento e reembolso — ConX Brasil Express"; }, []);
   const lookup = useQuery({ queryKey: ["refund-purchases", query, token], queryFn: async () => {
     const found = await refundCall<{ purchases: RefundPurchase[] }>({ action: "lookup", query, access_token: token || undefined });
     const purchases = await Promise.all(found.purchases.map(async purchase => {
@@ -50,6 +50,6 @@ export default function Reembolso() {
       {!lookup.isFetching && purchases.length > 1 && <section className="space-y-3 border-t border-border py-5"><h2 className="font-display font-bold">Selecione a compra</h2>{purchases.map(p => <Button key={p.id} variant="outline" onClick={() => { setSelectedId(p.id); setResult(null); }} className={cn("h-auto w-full justify-between gap-3 whitespace-normal p-4 text-left", selected?.id === p.id && "border-primary bg-cobalt-soft")}><span><span className="block font-mono">#{p.code}</span><span className="mt-1 block text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</span></span><span>{formatBRL(p.amount_cents)}</span></Button>)}</section>}
       {selected && !lookup.isFetching && <><RefundProducts purchase={selected} />{request ? <RefundStatus request={request} emailSent={result?.email_sent} /> : selected.eligible ? <RefundForm key={selected.id} purchase={selected} accessToken={selected.accessToken ?? ""} onSaved={saved => { setResult(saved); navigate(`/reembolso/${selected.code}`, { replace: true }); }} /> : <p role="status" className="py-6 text-sm text-muted-foreground">{selected.status === "refunded" ? "Esta compra já foi reembolsada." : selected.blocked_reason ?? "Esta compra já está cancelada ou encerrada."}</p>}</>}
     </main>
-    <footer className="mt-8 border-t border-border px-5 pt-5 text-center text-xs text-muted-foreground">Vivenpro · Cuidado em cada etapa da sua compra</footer>
+    <footer className="mt-8 border-t border-border px-5 pt-5 text-center text-xs text-muted-foreground">ConX Brasil Express · Rastreio de entregas</footer>
   </div></div>;
 }

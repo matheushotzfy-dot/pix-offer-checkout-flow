@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
 
   const candidateQuery = (offset: number) => supabase
     .from("orders")
-    .select("id, access_token, delivered_at, is_test, colors, upsell_kit_flash, offer_type, quantity, upsell_bottle, upsell_kit, upsell_spray, brush_units, brush_cents, brush_mode, postsell_kit, postsell_spray, parent_order_id, amount_cents, customer_name, customer_email, address_street, address_number, address_neighborhood, address_city, address_state, cep, created_at, purchase_event_sent_at, delivery_arrival_email_sent_at, delivery_failed_email_sent_at, delivery_second_failed_email_sent_at, delivery_refund_email_sent_at")
+    .select("id, access_token, delivered_at, is_test, colors, items, store_id, upsell_kit_flash, offer_type, quantity, upsell_bottle, upsell_kit, upsell_spray, brush_units, brush_cents, brush_mode, postsell_kit, postsell_spray, parent_order_id, amount_cents, customer_name, customer_email, address_street, address_number, address_neighborhood, address_city, address_state, cep, created_at, purchase_event_sent_at, delivery_arrival_email_sent_at, delivery_failed_email_sent_at, delivery_second_failed_email_sent_at, delivery_refund_email_sent_at")
     .eq("status", "paid")
     .is("delivered_at", null)
     .eq("is_test", false)

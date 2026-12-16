@@ -128,7 +128,7 @@ async function sendEmail(order: any, subject: string, html: string, to?: string)
 }
 
 const SELECT_COLS =
-  "id, status, is_test, colors, access_token, delivered_at, offer_type, quantity, upsell_bottle, upsell_kit, upsell_spray, brush_units, brush_cents, brush_mode, postsell_kit, postsell_spray, parent_order_id, amount_cents, customer_name, customer_email, address_street, address_number, address_neighborhood, address_city, address_state, created_at, purchase_event_sent_at, tracking_status_email_sent_at, tracking_status_email_key";
+  "id, status, is_test, colors, items, store_id, access_token, delivered_at, offer_type, quantity, upsell_bottle, upsell_kit, upsell_spray, brush_units, brush_cents, brush_mode, postsell_kit, postsell_spray, parent_order_id, amount_cents, customer_name, customer_email, address_street, address_number, address_neighborhood, address_city, address_state, created_at, purchase_event_sent_at, tracking_status_email_sent_at, tracking_status_email_key";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });

@@ -29,6 +29,8 @@ interface ShipmentItem {
   title: string;
   quantity: number;
   amount_cents: number | null;
+  /** Foto enviada pela loja (pedidos de vendedores). */
+  image_url?: string;
 }
 
 interface TrackData {
@@ -131,7 +133,7 @@ const Rastreio = () => {
   }, []);
 
   useEffect(() => {
-    document.title = "Rastreio do pedido — Vivenpro";
+    document.title = "Rastreio do pedido — ConX Brasil Express";
   }, []);
 
   const search = async (q: string) => {
@@ -239,6 +241,8 @@ const Rastreio = () => {
   }, [data, baseQuantity]);
 
   const imageForItem = (item: ShipmentItem): string => {
+    // Pedido de vendedor: a foto é a que a loja enviou (somente https).
+    if (item.image_url && /^https:\/\//i.test(item.image_url)) return item.image_url;
     // Kit Ritual e Spray têm fotos próprias — o servidor devolve offer_id "kit"/"spray",
     // que não existem na lista de combos, então resolvemos antes do fallback.
     if (item.kind === "brush" || item.offer_id === "brush") return brushImage(item.quantity);

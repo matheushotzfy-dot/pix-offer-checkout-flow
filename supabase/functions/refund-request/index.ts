@@ -20,7 +20,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("complete"), request_id: z.string().uuid(), reference: z.string().trim().min(3).max(200), confirmed: z.literal(true) }),
   z.object({ action: z.literal("retry_email"), request_id: z.string().uuid() }),
 ]);
-const columns = "id,offer_type,quantity,colors,amount_cents,status,delivered_at,created_at,purchase_event_sent_at,address_state,upsell_kit,upsell_kit_flash,upsell_bottle,upsell_clarinha,upsell_spray,brush_units,postsell_kit,postsell_spray,is_test";
+const columns = "id,items,store_id,offer_type,quantity,colors,amount_cents,status,delivered_at,created_at,purchase_event_sent_at,address_state,upsell_kit,upsell_kit_flash,upsell_bottle,upsell_clarinha,upsell_spray,brush_units,postsell_kit,postsell_spray,is_test";
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido" }, 405);

@@ -12,7 +12,7 @@ describe("Somente Twilio envia os e-mails do site", () => {
   });
   it("mantém o remetente correto e adapta destinatários e etiquetas", () => {
     const result = twilioSiteMessage(mail);
-    expect(result.from).toEqual({ name: "Vivenpro", address: "rastreio@guardachuvavip.com" });
+    expect(result.from).toEqual({ name: "ConX Brasil Express", address: "rastreio@guardachuvavip.com" });
     expect(result.to).toEqual([{ address: "test@example.com" }]);
     expect(result.tags).toEqual({ type: "order_confirmation" });
   });

@@ -1,13 +1,11 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Index from "./pages/Index.tsx";
 import ScrollToTop from "./components/ScrollToTop";
-import MetaPixelTracker from "./components/MetaPixelTracker";
-import { PurchaseErrorBoundary } from "./components/PurchaseErrorBoundary";
+import { AppErrorBoundary } from "./components/AppErrorBoundary";
 
 // A home é a única página carregada de imediato: é a que o anúncio abre e a
 // que define a primeira impressão no celular. Todas as outras viram pedaços
@@ -19,8 +17,8 @@ import { PurchaseErrorBoundary } from "./components/PurchaseErrorBoundary";
  * existe mais — recarregamos a página uma única vez para pegar a versão nova.
  */
 const RELOAD_FLAG = "chunk-reload-once";
-function lazyRetry<T extends { default: React.ComponentType }>(
-  factory: () => Promise<T>,
+function lazyRetry<P extends object>(
+  factory: () => Promise<{ default: React.ComponentType<P> }>,
 ) {
   return lazy(async () => {
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -49,67 +47,42 @@ function lazyRetry<T extends { default: React.ComponentType }>(
   });
 }
 
-const importCheckout = () => import("./pages/Checkout.tsx");
-const importPix = () => import("./pages/Pix.tsx");
-
-const Checkout = lazyRetry(importCheckout);
-const Pix = lazyRetry(importPix);
-const PostSell = lazyRetry(() => import("./pages/PostSell"));
-const Obrigado = lazyRetry(() => import("./pages/Obrigado.tsx"));
+const Landing = lazyRetry(() => import("./pages/Landing.tsx"));
+const Auth = lazyRetry(() => import("./pages/Auth.tsx"));
+const Dashboard = lazyRetry(() => import("./pages/Dashboard.tsx"));
+const AdminPanel = lazyRetry(() => import("./pages/AdminPanel.tsx"));
+const Docs = lazyRetry(() => import("./pages/Docs.tsx"));
 const Rastreio = lazyRetry(() => import("./pages/Rastreio.tsx"));
 const Reembolso = lazyRetry(() => import("./pages/Reembolso.tsx"));
-const Admin = lazyRetry(() => import("./pages/Admin.tsx"));
 const NotFound = lazyRetry(() => import("./pages/NotFound.tsx"));
 
 const queryClient = new QueryClient();
 
-/**
- * Baixa checkout e PIX em segundo plano assim que o celular fica ocioso.
- * Quando o cliente clicar em comprar, o arquivo já está no cache: a troca de
- * tela é instantânea, sem tela em branco em conexão fraca.
- */
-const usePrefetchFunnel = () => {
-  useEffect(() => {
-    const run = () => {
-      void importCheckout().catch(() => {});
-      void importPix().catch(() => {});
-    };
-    const ric = (window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-    }).requestIdleCallback;
-    if (typeof ric === "function") {
-      ric(run, { timeout: 4000 });
-      return;
-    }
-    const id = window.setTimeout(run, 2500);
-    return () => window.clearTimeout(id);
-  }, []);
-};
-
 /** Placeholder neutro: nunca pisca branco puro entre uma tela e outra. */
 const RouteFallback = () => <div className="min-h-screen bg-background" aria-busy="true" />;
 
-const AppRoutes = () => {
-  usePrefetchFunnel();
-  return (
-    <Suspense fallback={<RouteFallback />}>
-      <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/pix/:orderId" element={<Pix />} />
-        <Route path="/pos-venda/:orderId" element={<PostSell />} />
-        <Route path="/obrigado/:orderId" element={<Obrigado />} />
-        <Route path="/rastreio" element={<Rastreio />} />
-        <Route path="/rastreio/:code" element={<Rastreio />} />
-        <Route path="/reembolso" element={<Reembolso />} />
-        <Route path="/reembolso/:code" element={<Reembolso />} />
-        <Route path="/painel" element={<Admin />} />
-        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Suspense>
-  );
-};
+// A loja de guarda-chuva saiu do ar: este projeto é a plataforma de rastreio.
+// As telas antigas (checkout, PIX, obrigado, painel de vendas) permanecem no
+// código, sem rota.
+const AppRoutes = () => (
+  <Suspense fallback={<RouteFallback />}>
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Auth mode="login" />} />
+      <Route path="/cadastro" element={<Auth mode="signup" />} />
+      <Route path="/app" element={<Dashboard />} />
+      <Route path="/paineladmin" element={<AdminPanel />} />
+      <Route path="/painel" element={<Navigate to="/paineladmin" replace />} />
+      <Route path="/docs" element={<Docs />} />
+      <Route path="/rastreio" element={<Rastreio />} />
+      <Route path="/rastreio/:code" element={<Rastreio />} />
+      <Route path="/reembolso" element={<Reembolso />} />
+      <Route path="/reembolso/:code" element={<Reembolso />} />
+      {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  </Suspense>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -118,8 +91,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <ScrollToTop />
-        <MetaPixelTracker />
-        <PurchaseErrorBoundary><div translate="no"><AppRoutes /></div></PurchaseErrorBoundary>
+        <AppErrorBoundary><div translate="no"><AppRoutes /></div></AppErrorBoundary>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

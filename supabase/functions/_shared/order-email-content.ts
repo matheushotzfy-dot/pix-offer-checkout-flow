@@ -10,7 +10,13 @@ import { kitOrderLabel, hasFiveBump, fiveOrderLabel } from "../_shared/umbrella-
 import { computeMilestones, fmtBR } from "../_shared/tracking-timeline.ts";
 import {
   SITE_URL, OFFER_TITLES,
-  baseQuantity, isKitOrder, isSprayOrder, resolveOfferId, brushExtra, offerTitleWithColors } from "../_shared/shipping-brand.ts";
+  baseQuantity, isKitOrder, isSprayOrder, resolveOfferId, brushExtra, offerTitleWithColors, sellerItems, shipmentItems } from "../_shared/shipping-brand.ts";
+import { EMAIL_BRAND } from "./email-sender.ts";
+
+/** Pedido recebido de um vendedor pela plataforma de rastreio. */
+export function isSellerOrder(order: any): boolean {
+  return Boolean(order?.store_id) && sellerItems(order).length > 0;
+}
 
 /** Pedido filho (Kit Ritual ou Spray Firminha) criado em oferta pós-pagamento. */
 export function isKit(order: any): boolean {
@@ -45,6 +51,17 @@ export function buildHtml(order: Record<string, unknown>) {
     order.address_complement, order.address_neighborhood,
     `${order.address_city ?? ""} - ${order.address_state ?? ""}`, `CEP ${order.cep ?? ""}`,
   ].filter(Boolean).join(" · ");
+  if (isSellerOrder(order)) {
+    return emailLayout({
+      title: "Seu pedido já pode ser rastreado", eyebrow: "Pedido recebido", tone: "success",
+      preview: `${firstName}, seu pedido entrou em separação. Acompanhe a entrega pelo rastreio.`,
+      code: trackingCode, trackingUrl: links.tracking, refundUrl: links.refund,
+      body: emailParagraph(`Olá, <strong>${escapeEmail(firstName)}</strong>! Seu pedido foi recebido para entrega e já entrou em <strong>separação</strong>. Você receberá atualizações a cada etapa.`)
+        + emailProduct(order)
+        + emailNotice("Entrega do seu pedido", `Previsão de chegada: <strong>${escapeEmail(deliveryEstimate(order))}</strong>.<br>Coleta às 17h em dias úteis. Acompanhe as datas previstas no rastreio.`)
+        + emailNotice("Endereço de entrega", `<strong>${escapeEmail(order.customer_name)}</strong> · CPF ${escapeEmail(maskCPF(String(order.customer_cpf ?? "")))}<br>${escapeEmail(address)}`),
+    });
+  }
   return emailLayout({
     title: "Pagamento confirmado!", eyebrow: "Compra confirmada", tone: "success",
     preview: `${firstName}, recebemos seu pagamento. Veja seus produtos e acompanhe seu pedido.`,
@@ -66,6 +83,31 @@ export function buildText(order: any) {
   const productTitle = isKit(order) ? (OFFER_TITLES[resolveOfferId(order)] || "Vivenpro · Guarda-chuva dobrável") : offerTitleWithColors(order);
   const amount = (order.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const firstName = (order.customer_name || "").trim().split(/\s+/)[0] || "cliente";
+  if (isSellerOrder(order)) {
+    return `Ola ${firstName},
+
+Seu pedido foi recebido para entrega e ja entrou em separacao.
+
+PRODUTOS:
+${shipmentItems(order).join("\n")}
+Valor: ${amount}
+
+Codigo de rastreio: ${trackingCode}
+Rastrear pedido: ${trackingLink}
+Cancelamento e reembolso: ${SITE_URL}/reembolso/${String(order.id).slice(0, 8).toUpperCase()}?t=${encodeURIComponent(order.access_token)}
+
+Endereco de entrega:
+${order.customer_name}
+${order.address_street}, ${order.address_number}${order.address_complement ? " - " + order.address_complement : ""}
+${order.address_neighborhood} - ${order.address_city}/${order.address_state}
+CEP ${order.cep}
+
+Previsao de entrega: ${deliveryEstimate(order)} (coleta as 17h em dias uteis).
+
+${EMAIL_BRAND}
+${SITE_URL}
+`;
+  }
   return `Ola ${firstName},
 
 Recebemos seu pagamento e seu pedido ja entrou em separacao.
@@ -99,6 +141,7 @@ ${SITE_URL}
 /** Assunto igual no Resend e na Twilio: mesmo pedido, mesma frase. */
 export function buildSubject(order: any): string {
   const trackingCode = shipmentId(order).slice(0, 8).toUpperCase();
+  if (isSellerOrder(order)) return `Seu pedido ${trackingCode} já pode ser rastreado — ${EMAIL_BRAND}`;
   const offerId = resolveOfferId(order);
   return isKit(order)
     ? `${OFFER_TITLES[offerId] ?? "Item adicional"} confirmado — pedido ${trackingCode}`

@@ -2,6 +2,7 @@ import { hasFiveBump, fiveOrderLabel, umbrella5PriceCents, hasUmbrellaBump, hasP
 // Public tracking lookup: by CPF or by short order code (first 8 chars of order id)
 // Returns minimal order info (no PII like email/phone) only for paid orders.
 import { colorsSummary } from "../_shared/product-colors.ts";
+import { sellerItems } from "../_shared/shipping-brand.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.104.0";
 
 const corsHeaders = {
@@ -34,7 +35,7 @@ Deno.serve(async (req) => {
 
   const digits = raw.replace(/\D/g, "");
   const SELECT_COLS =
-    "id, customer_name, customer_cpf, address_street, address_number, address_neighborhood, address_city, address_state, cep, status, delivered_at, created_at, purchase_event_sent_at, offer_type, quantity, amount_cents, upsell_bottle, upsell_clarinha, upsell_kit, upsell_kit_flash, upsell_spray, brush_units, brush_cents, brush_mode, colors, postsell_kit, postsell_spray, parent_order_id";
+    "id, store_id, items, customer_name, customer_cpf, address_street, address_number, address_neighborhood, address_city, address_state, cep, status, delivered_at, created_at, purchase_event_sent_at, offer_type, quantity, amount_cents, upsell_bottle, upsell_clarinha, upsell_kit, upsell_kit_flash, upsell_spray, brush_units, brush_cents, brush_mode, colors, postsell_kit, postsell_spray, parent_order_id";
 
   /** CPF com máscara, para casar com registros salvos formatados. */
   const maskCpf = (d: string) =>
@@ -147,7 +148,7 @@ Deno.serve(async (req) => {
   const { data: sameCpf } = cpfDigits
     ? await supabase
         .from("orders")
-        .select("id, customer_cpf, offer_type, quantity, amount_cents, upsell_bottle, upsell_clarinha, upsell_kit, upsell_kit_flash, upsell_spray, brush_units, brush_cents, brush_mode, colors, postsell_kit, postsell_spray, status, created_at, purchase_event_sent_at")
+        .select("id, store_id, customer_cpf, offer_type, quantity, amount_cents, upsell_bottle, upsell_clarinha, upsell_kit, upsell_kit_flash, upsell_spray, brush_units, brush_cents, brush_mode, colors, postsell_kit, postsell_spray, status, created_at, purchase_event_sent_at")
         .eq("status", "paid")
         .or(cpfOrFilter(cpfDigits))
         .gte("created_at", new Date(paidRef - 2 * WINDOW_MS).toISOString())
@@ -156,6 +157,8 @@ Deno.serve(async (req) => {
 
   const siblings = (sameCpf ?? []).filter((o: any) => {
     if (o.id === order.id) return false;
+    // Pedidos de vendedores nunca se juntam: cada rastreio mostra só a própria compra.
+    if (order.store_id || o.store_id) return false;
     if (o.postsell_kit === true || o.postsell_spray === true) return false; // já entram como filhos
     const t = new Date(o.purchase_event_sent_at ?? o.created_at).getTime();
     return Math.abs(t - paidRef) <= WINDOW_MS;
@@ -170,7 +173,7 @@ Deno.serve(async (req) => {
   };
   const BY_QTY: Record<number, string> = { 1: "single", 2: "duo", 3: "trio", 4: "mega", 5: "mega" };
 
-  interface Item { kind: string; offer_id: string | null; title: string; quantity: number; amount_cents: number | null }
+  interface Item { kind: string; offer_id: string | null; title: string; quantity: number; amount_cents: number | null; image_url?: string }
   const items: Item[] = [];
 
   const pushOrderItems = (o: any) => {
@@ -222,8 +225,14 @@ Deno.serve(async (req) => {
     }
   };
 
-  pushOrderItems(order);
-  siblings.forEach(pushOrderItems);
+  // Pedido de vendedor: nome, foto e quantidade exatamente como a loja enviou.
+  const sellerList = order.store_id ? sellerItems(order) : [];
+  if (sellerList.length) {
+    sellerList.forEach((i) => items.push({ kind: "seller", offer_id: null, title: i.name, quantity: i.quantity, amount_cents: null, image_url: i.image_url || undefined }));
+  } else {
+    pushOrderItems(order);
+    siblings.forEach(pushOrderItems);
+  }
 
   const kitChildren = (children ?? []).filter(
     (c: any) => c.postsell_kit === true || c.postsell_spray === true,
@@ -245,7 +254,7 @@ Deno.serve(async (req) => {
   const shipmentTotal = [order, ...siblings, ...kitChildren]
     .reduce((sum, o: any) => sum + Number(o.amount_cents ?? 0), 0);
   const potsTotal = items.reduce(
-    (sum, i) => sum + (i.kind === "kit" || i.kind === "umbrella_extra" ? i.quantity : 1),
+    (sum, i) => sum + (i.kind === "kit" || i.kind === "umbrella_extra" || i.kind === "seller" ? i.quantity : 1),
     0,
   );
 
