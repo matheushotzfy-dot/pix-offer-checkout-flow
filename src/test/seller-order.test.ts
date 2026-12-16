@@ -175,6 +175,8 @@ describe("painel do administrador: envios e credenciais", () => {
     expect(shipmentStatus({ status: "paid", delivered_at: "2026-12-16T12:00:00Z" })).toBe("delivered");
     expect(shipmentStatus({ status: "canceled", delivered_at: null })).toBe("returned");
     expect(shipmentStatus({ status: "refunded", delivered_at: null })).toBe("returned");
+    // Reembolso depois da entrega: conta como reembolsado.
+    expect(shipmentStatus({ status: "canceled", delivered_at: "2026-12-16T12:00:00Z" })).toBe("returned");
   });
   it("a mensagem para o seller leva só a chave, o endereço de envio e a documentação", async () => {
     const { credentialsMessage } = await import("@/components/admin-panel/UserCredentials");

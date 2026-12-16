@@ -1,5 +1,14 @@
 # Roadmap
 
+## Reembolsos: 5º dia útil, nova chave PIX e conclusão no 7º (16/12/2026)
+- [x] Etapas do reembolso e contagem de dias úteis — conferido: fim de semana, Natal e Sexta-feira Santa
+- [x] Tentativa falha com pedido de nova chave PIX no rastreio — conferido no navegador: CPF errado recusado, chave inválida recusada, chave salva uma única vez, tela volta para reembolso emitido
+- [x] Sem troca entre clientes — conferido com dois usuários e o mesmo CPF: cada pedido com a sua chave; prova de um pedido não serve para outro
+- [x] Conclusão automática só com chave e sem estar segurada; agendada 1 vez por dia — conferido com datas simuladas
+- [x] Página Reembolsos do painel (código de rastreio, etapa, chave, pagar, segurar, pedir outra chave) e reembolso depois da entrega — conferido pelas rotinas e por testes automáticos
+- [ ] Conferir a página Reembolsos logado — aguarda o dono abrir (não tenho a senha)
+- [ ] Avisos por e-mail das etapas do reembolso — aguarda ligar o envio de e-mails
+
 ## Uso interno: usuários emitidos pelo administrador, sem créditos (16/12/2026)
 - [x] Cadastro de usuários pelo painel (nome, nome pessoal, e-mail, telefone opcional) com chave gerada pelo sistema — conferido com usuário de teste: criação, e-mail repetido recusado, troca de chave (a antiga para), desativação (a chave para)
 - [x] Envios por usuário com código, quantidade e contagens — conferido com 3 pedidos de teste

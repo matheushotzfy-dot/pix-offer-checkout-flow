@@ -2,9 +2,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 export { REFUND_BUSINESS_DAYS, REFUND_TERMS_VERSION, REFUND_REASONS, validRefundInput, validRefundQuery } from "../../supabase/functions/_shared/refund-rules";
 export type { RefundItem } from "../../supabase/functions/_shared/refund-rules";
+export { PIX_KEY_TYPES, PIX_KEY_LABELS, normalizePixKey, maskPixKey, validCpf } from "../../supabase/functions/_shared/pix-key";
+export type { PixKeyType } from "../../supabase/functions/_shared/pix-key";
+export { refundStage } from "../../supabase/functions/_shared/refund-stage";
+export type { RefundStage } from "../../supabase/functions/_shared/refund-stage";
+import type { RefundStage } from "../../supabase/functions/_shared/refund-stage";
 import type { RefundItem } from "../../supabase/functions/_shared/refund-rules";
 export interface RefundRequest {
   id: string; status: "requested" | "processing" | "completed"; deadline_at: string; created_at: string; previous_status: string; needs_approval?: boolean;
+  /** Etapa do pagamento; ausente em solicitações que ainda aguardam aprovação. */
+  stage?: RefundStage; pix_key_type?: string | null; pix_key_masked?: string | null;
 }
 export interface RefundPurchase {
   id: string; code: string; created_at: string; amount_cents: number; status: string; items: RefundItem[]; proof: string; verified: boolean; accessToken?: string; eligible: boolean; blocked_reason: string | null; request: RefundRequest | null;

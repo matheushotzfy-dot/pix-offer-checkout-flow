@@ -59,10 +59,10 @@ describe("ações em cada envio", () => {
     expect(screen.getByText("Pedido pedido-1")).toBeInTheDocument();
   });
 
-  it("envio entregue ou reembolsado não oferece mais nenhuma das duas ações", () => {
+  it("envio entregue ainda permite reembolso; envio reembolsado não oferece mais nada", () => {
     wrap(<OrdersTable rows={[shipment({ id: "o2", status: "delivered", delivered_at: "2026-12-16T15:00:00Z" }), shipment({ id: "o3", tracking_code: "64E7474D", status: "returned", refund_status: "requested" })]} />);
     expect(screen.queryByRole("button", { name: "Marcar como entregue" })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Emitir reembolso/ })).toBeNull();
+    expect(screen.getAllByRole("button", { name: /Emitir reembolso/ })).toHaveLength(1);
     expect(screen.getByText("Reembolso emitido, a pagar")).toBeInTheDocument();
   });
 

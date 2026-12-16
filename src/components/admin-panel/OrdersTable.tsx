@@ -11,8 +11,9 @@ const th = "px-3 py-2 first:pl-5 last:pr-5";
 const td = "px-3 py-3 align-top first:pl-5 last:pr-5";
 
 const Actions = ({ s }: { s: AdminShipment }) => {
-  if (s.status === "delivered") return <p className="flex items-center gap-1.5 text-xs font-semibold text-primary"><CheckCircle2 className="h-3.5 w-3.5" />Entregue em {formatDateTime(s.delivered_at!)}</p>;
   if (s.status === "returned") return <p className="text-xs font-semibold text-muted-foreground">{s.refund_status === "completed" ? "Reembolso pago" : s.refund_status ? "Reembolso emitido, a pagar" : "Cancelado"}</p>;
+  // O reembolso continua disponível depois da entrega; só a entrega não se repete.
+  if (s.status === "delivered") return <div className="flex flex-wrap items-center gap-2"><p className="flex items-center gap-1.5 text-xs font-semibold text-primary"><CheckCircle2 className="h-3.5 w-3.5" />Entregue em {formatDateTime(s.delivered_at!)}</p><IssueRefundButton orderId={s.id} trackingCode={s.tracking_code} /></div>;
   return <div className="flex flex-wrap gap-2"><DeliveryConfirmation compact orderId={s.id} status="paid" /><IssueRefundButton orderId={s.id} trackingCode={s.tracking_code} /></div>;
 };
 

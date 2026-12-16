@@ -60,8 +60,9 @@ export function itemsQuantity(items: unknown): number {
 
 /** Situação exibida no painel, a partir do pedido real do rastreio. */
 export function shipmentStatus(row: { status: string; delivered_at: string | null }): ShipmentState {
-  if (row.delivered_at) return "delivered";
+  // Reembolso emitido prevalece, mesmo que a entrega tenha sido registrada antes.
   if (["cancelled", "canceled", "refunded"].includes(row.status)) return "returned";
+  if (row.delivered_at) return "delivered";
   return "in_transit";
 }
 

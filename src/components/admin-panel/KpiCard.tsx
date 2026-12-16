@@ -50,7 +50,7 @@ export const StatusPill = ({ status }: { status: string }) => {
   };
   const label: Record<string, string> = {
     paid: "Pago", success: "Sucesso", delivered: "Entregue", pending: "Pendente", posted: "Postado",
-    in_transit: "Em trânsito", error: "Erro", failed: "Falhou", cancelled: "Cancelado", returned: "Devolvido",
+    in_transit: "Em trânsito", error: "Erro", failed: "Falhou", cancelled: "Cancelado", returned: "Reembolsado",
   };
   return (
     <span className={cn("inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold", map[status] ?? "bg-muted text-muted-foreground")}>

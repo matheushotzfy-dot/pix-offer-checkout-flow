@@ -3,6 +3,8 @@ import { hasFiveBump, fiveOrderLabel, umbrella5PriceCents, hasUmbrellaBump, hasP
 // Returns minimal order info (no PII like email/phone) only for paid orders.
 import { colorsSummary } from "../_shared/product-colors.ts";
 import { sellerItems } from "../_shared/shipping-brand.ts";
+import { refundPublicReceipt, REFUND_RECEIPT_COLUMNS } from "../_shared/refund-stage.ts";
+import { makeRefundProof } from "../_shared/refund-proof.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.104.0";
 
 const corsHeaders = {
@@ -60,8 +62,8 @@ Deno.serve(async (req) => {
 
   // Cancelled purchases retain a visible, factual refund status; no delivery simulation.
   let refundLookup = supabase.from("orders")
-    .select("id,created_at,refund_requests!inner(id,status,deadline_at,created_at,previous_status)")
-    .order("created_at", { ascending: false }).limit(1);
+    .select(`id,created_at,refund_requests!inner(${REFUND_RECEIPT_COLUMNS})`)
+    .order("created_at", { ascending: false }).limit(20);
   if (digits.length === 11 && /^[\d.\-]+$/.test(raw)) {
     refundLookup = refundLookup.or(cpfOrFilter(digits));
   } else if (/^[a-f\d]{8}$/i.test(raw) || /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(raw)) {
@@ -74,9 +76,12 @@ Deno.serve(async (req) => {
   }
   const { data: refundOrders, error: refundError } = await refundLookup;
   if (refundError) return json({ error: "Não foi possível consultar o pedido" }, 500);
-  const refundOrder = refundOrders?.[0];
-  const refundRequest = Array.isArray(refundOrder?.refund_requests) ? refundOrder.refund_requests[0] : refundOrder?.refund_requests;
-  if (refundOrder && refundRequest) return json({ id: refundOrder.id, code: refundOrder.id.slice(0, 8).toUpperCase(), refund_request: refundRequest });
+  const requestOf = (o: any) => Array.isArray(o?.refund_requests) ? o.refund_requests[0] : o?.refund_requests;
+  // Um CPF com vários reembolsos vê primeiro o que espera uma ação dele (nova chave PIX); senão, o mais recente.
+  const refundOrder = refundOrders?.find((o: any) => requestOf(o) && refundPublicReceipt(requestOf(o)).stage === "attempt_failed") ?? refundOrders?.[0];
+  const refundRequest = requestOf(refundOrder);
+  // A prova assinada prende o cadastro da chave PIX a este pedido exato, por 30 minutos.
+  if (refundOrder && refundRequest) return json({ id: refundOrder.id, code: refundOrder.id.slice(0, 8).toUpperCase(), refund_request: refundPublicReceipt(refundRequest), refund_proof: await makeRefundProof(refundOrder.id, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!) });
 
   if (digits.length === 11) {
     // Busca por CPF — consulta direta e indexada, sem limite de linhas nem

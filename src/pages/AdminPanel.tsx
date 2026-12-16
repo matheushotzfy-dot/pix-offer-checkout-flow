@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAdminData } from "@/lib/adminData";
 import { OverviewSection } from "@/components/admin-panel/OverviewSection";
-import RefundsTab from "@/components/admin/RefundsTab";
+import { RefundsSection } from "@/components/admin-panel/RefundsSection";
 import { UsersSection } from "@/components/admin-panel/UsersSection";
 import { LogsSection, ShipmentsSection } from "@/components/admin-panel/ListSections";
 
@@ -110,7 +110,7 @@ const AdminPanel = () => {
           ) : tab === "overview" ? <OverviewSection data={d} />
             : tab === "users" ? <UsersSection data={d} />
             : tab === "shipments" ? <ShipmentsSection data={d} />
-            : tab === "refunds" ? <RefundsTab />
+            : tab === "refunds" ? <RefundsSection data={d} />
             : <LogsSection data={d} />}
         </main>
       </div>

@@ -976,14 +976,21 @@ export type Database = {
       }
       refund_requests: {
         Row: {
+          auto_complete_at: string | null
+          auto_complete_hold: boolean
           completed_at: string | null
+          completed_auto: boolean
           completed_by: string | null
           created_at: string
           deadline_at: string
           details: string
           email_sent_at: string | null
+          first_attempt_due_at: string | null
           id: string
           order_id: string
+          pix_key: string | null
+          pix_key_submitted_at: string | null
+          pix_key_type: string | null
           previous_status: string
           reason: string
           refund_reference: string | null
@@ -992,17 +999,25 @@ export type Database = {
           terms_accepted_at: string
           terms_version: string
           updated_at: string
+          refund_stage: string | null
         }
-        ComputedFields: never
+        ComputedFields: "refund_stage"
         Insert: {
+          auto_complete_at?: string | null
+          auto_complete_hold?: boolean
           completed_at?: string | null
+          completed_auto?: boolean
           completed_by?: string | null
           created_at?: string
           deadline_at: string
           details: string
           email_sent_at?: string | null
+          first_attempt_due_at?: string | null
           id?: string
           order_id: string
+          pix_key?: string | null
+          pix_key_submitted_at?: string | null
+          pix_key_type?: string | null
           previous_status?: string
           reason: string
           refund_reference?: string | null
@@ -1013,14 +1028,21 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          auto_complete_at?: string | null
+          auto_complete_hold?: boolean
           completed_at?: string | null
+          completed_auto?: boolean
           completed_by?: string | null
           created_at?: string
           deadline_at?: string
           details?: string
           email_sent_at?: string | null
+          first_attempt_due_at?: string | null
           id?: string
           order_id?: string
+          pix_key?: string | null
+          pix_key_submitted_at?: string | null
+          pix_key_type?: string | null
           previous_status?: string
           reason?: string
           refund_reference?: string | null
@@ -1422,14 +1444,21 @@ export type Database = {
           p_reason: string
         }
         Returns: {
+          auto_complete_at: string | null
+          auto_complete_hold: boolean
           completed_at: string | null
+          completed_auto: boolean
           completed_by: string | null
           created_at: string
           deadline_at: string
           details: string
           email_sent_at: string | null
+          first_attempt_due_at: string | null
           id: string
           order_id: string
+          pix_key: string | null
+          pix_key_submitted_at: string | null
+          pix_key_type: string | null
           previous_status: string
           reason: string
           refund_reference: string | null
@@ -1460,6 +1489,61 @@ export type Database = {
           submit_with_kit: number
           submit_without_kit: number
         }[]
+      }
+      admin_mark_refund_paid: {
+        Args: { p_reference?: string; p_request_id: string }
+        Returns: boolean
+      }
+      admin_refund_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          attempt_failed: number
+          awaiting_payment: number
+          due_today: number
+          key_received: number
+          paid: number
+        }[]
+      }
+      admin_refund_hold: {
+        Args: { p_hold: boolean; p_request_id: string }
+        Returns: boolean
+      }
+      admin_refunds: {
+        Args: {
+          p_before?: string
+          p_before_id?: string
+          p_limit?: number
+          p_stage?: string
+          p_store_id?: string
+          p_term?: string
+        }
+        Returns: {
+          amount_cents: number
+          auto_complete_at: string
+          auto_complete_hold: boolean
+          completed_at: string
+          completed_auto: boolean
+          created_at: string
+          customer_cpf: string
+          customer_name: string
+          deadline_at: string
+          delivered_at: string
+          details: string
+          first_attempt_due_at: string
+          id: string
+          order_id: string
+          pix_key: string
+          pix_key_submitted_at: string
+          pix_key_type: string
+          refund_reference: string
+          stage: string
+          store_id: string
+          tracking_code: string
+        }[]
+      }
+      admin_reset_refund_pix_key: {
+        Args: { p_request_id: string }
+        Returns: boolean
       }
       admin_rotate_client_api_key: {
         Args: { p_store_id: string }
@@ -1520,14 +1604,21 @@ export type Database = {
       approve_refund_intake: {
         Args: { p_admin_id: string; p_intake_id: string }
         Returns: {
+          auto_complete_at: string | null
+          auto_complete_hold: boolean
           completed_at: string | null
+          completed_auto: boolean
           completed_by: string | null
           created_at: string
           deadline_at: string
           details: string
           email_sent_at: string | null
+          first_attempt_due_at: string | null
           id: string
           order_id: string
+          pix_key: string | null
+          pix_key_submitted_at: string | null
+          pix_key_type: string | null
           previous_status: string
           reason: string
           refund_reference: string | null
@@ -1544,6 +1635,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      br_is_business_day: { Args: { p_day: string }; Returns: boolean }
       close_own_support_ticket: {
         Args: { p_ticket_id: string }
         Returns: boolean
@@ -1595,14 +1687,21 @@ export type Database = {
           p_payment_reference: string
         }
         Returns: {
+          auto_complete_at: string | null
+          auto_complete_hold: boolean
           completed_at: string | null
+          completed_auto: boolean
           completed_by: string | null
           created_at: string
           deadline_at: string
           details: string
           email_sent_at: string | null
+          first_attempt_due_at: string | null
           id: string
           order_id: string
+          pix_key: string | null
+          pix_key_submitted_at: string | null
+          pix_key_type: string | null
           previous_status: string
           reason: string
           refund_reference: string | null
@@ -1648,6 +1747,19 @@ export type Database = {
           read_ct: number
         }[]
       }
+      refund_business_day_end: {
+        Args: { p_days: number; p_from: string }
+        Returns: string
+      }
+      refund_stage: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["refund_requests"]["Row"],
+            Database["public"]["Tables"]["refund_requests"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
       remove_test_order: {
         Args: { p_order_id: string; p_store_id: string }
         Returns: number
@@ -1689,6 +1801,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      settle_due_refunds: { Args: Record<PropertyKey, never>; Returns: number }
       store_order_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1738,14 +1851,61 @@ export type Database = {
           p_type: string
         }
         Returns: {
+          auto_complete_at: string | null
+          auto_complete_hold: boolean
           completed_at: string | null
+          completed_auto: boolean
           completed_by: string | null
           created_at: string
           deadline_at: string
           details: string
           email_sent_at: string | null
+          first_attempt_due_at: string | null
           id: string
           order_id: string
+          pix_key: string | null
+          pix_key_submitted_at: string | null
+          pix_key_type: string | null
+          previous_status: string
+          reason: string
+          refund_reference: string | null
+          request_type: string
+          status: string
+          terms_accepted_at: string
+          terms_version: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "refund_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      submit_refund_pix_key: {
+        Args: {
+          p_cpf: string
+          p_deadline: string
+          p_key: string
+          p_order_id: string
+          p_type: string
+        }
+        Returns: {
+          auto_complete_at: string | null
+          auto_complete_hold: boolean
+          completed_at: string | null
+          completed_auto: boolean
+          completed_by: string | null
+          created_at: string
+          deadline_at: string
+          details: string
+          email_sent_at: string | null
+          first_attempt_due_at: string | null
+          id: string
+          order_id: string
+          pix_key: string | null
+          pix_key_submitted_at: string | null
+          pix_key_type: string | null
           previous_status: string
           reason: string
           refund_reference: string | null
@@ -1772,14 +1932,21 @@ export type Database = {
           p_type: string
         }
         Returns: {
+          auto_complete_at: string | null
+          auto_complete_hold: boolean
           completed_at: string | null
+          completed_auto: boolean
           completed_by: string | null
           created_at: string
           deadline_at: string
           details: string
           email_sent_at: string | null
+          first_attempt_due_at: string | null
           id: string
           order_id: string
+          pix_key: string | null
+          pix_key_submitted_at: string | null
+          pix_key_type: string | null
           previous_status: string
           reason: string
           refund_reference: string | null

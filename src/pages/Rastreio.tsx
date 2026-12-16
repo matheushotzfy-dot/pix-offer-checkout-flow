@@ -38,6 +38,8 @@ interface ShipmentItem {
 
 interface TrackData {
   refund_request?: RefundRequest;
+  /** Prova de 30 minutos que prende o cadastro da chave PIX a este pedido. */
+  refund_proof?: string;
   id: string;
   code: string;
   customer_first_name: string;
@@ -325,7 +327,7 @@ const Rastreio = () => {
           </form>
 
           {/* Result */}
-          {data?.refund_request && <><RefundStatus request={data.refund_request} /><RefundLink code={data.code} className="w-full" /></>}
+          {data?.refund_request && <><RefundStatus key={data.refund_request.id} request={data.refund_request} orderId={data.id} proof={data.refund_proof} /><RefundLink code={data.code} className="w-full" /></>}
           {data && !data.refund_request && (
             <>
               {/* Status hero */}
