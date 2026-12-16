@@ -34,7 +34,7 @@ export const PeriodPicker = ({ period, range, onPeriod, onRange }: PeriodPickerP
             <CalendarDays />{custom && <span>{formatRange(range)}</span>}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" className="theme-pro w-auto p-0">
+        <PopoverContent align="end" className="theme-pro platform-shell w-auto p-0">
           <Calendar mode="range" locale={ptBR} numberOfMonths={1} selected={picked} defaultMonth={picked?.from ?? toDate(range.to)}
             disabled={{ after: new Date() }} onSelect={setPicked} initialFocus className="pointer-events-auto p-3" />
           <div className="flex items-center justify-between gap-3 border-t border-border p-3">

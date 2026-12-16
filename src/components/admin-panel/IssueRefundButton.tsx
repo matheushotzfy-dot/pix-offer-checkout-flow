@@ -28,7 +28,7 @@ export const IssueRefundButton = ({ orderId, trackingCode }: IssueRefundButtonPr
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)} aria-label={`Emitir reembolso do envio ${trackingCode}`}><RotateCcw />Emitir reembolso</Button>
       <Dialog open={open} onOpenChange={(o) => !issue.isPending && setOpen(o)}>
-        <DialogContent className="theme-pro border-border">
+        <DialogContent className="theme-pro platform-shell border-border">
           <DialogHeader>
             <DialogTitle className="font-pro">Emitir reembolso do envio {trackingCode}?</DialogTitle>
             <DialogDescription>O pedido é cancelado, o rastreio do cliente passa a mostrar o reembolso e a devolução entra na aba Reembolsos para vocês registrarem o pagamento. Não dá para desfazer.</DialogDescription>

@@ -17,7 +17,7 @@ export interface UserDetailProps { data: AdminData; store: AdminStore; onBack: (
 const Tile = ({ label, value, hint }: { label: string; value: string; hint?: string }) => (
   <div className="rounded-2xl border border-border bg-card p-4 shadow-paper">
     <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
-    <p className="mt-1.5 break-words font-pro text-xl font-extrabold tabular-nums">{value}</p>
+    <p className="mt-1.5 break-words font-pro text-[17px] font-extrabold tabular-nums sm:text-xl">{value}</p>
     {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
   </div>
 );

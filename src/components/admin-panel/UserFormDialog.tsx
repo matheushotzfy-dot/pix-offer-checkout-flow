@@ -73,7 +73,7 @@ export const UserFormDialog = ({ open, store, onClose }: UserFormDialogProps) =>
   const close = () => { setCreated(null); onClose(); };
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
-      <DialogContent className="theme-pro max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-xl overflow-y-auto rounded-2xl border-border p-5 sm:p-7">
+      <DialogContent className="theme-pro platform-shell max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-xl overflow-y-auto rounded-2xl border-border p-5 sm:p-7">
         <DialogHeader className="text-left">
           <span className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">{created ? <CheckCircle2 className="h-5 w-5" aria-hidden /> : <UserPlus className="h-5 w-5" aria-hidden />}</span>
           <DialogTitle className="font-pro text-xl">{created ? `Usuário ${created.name} emitido` : store ? "Editar usuário" : "Emitir novo usuário"}</DialogTitle>

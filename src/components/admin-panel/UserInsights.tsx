@@ -10,7 +10,7 @@ export const UserInsights = ({ summary }: { summary: ClientSummary }) => {
   const now = Date.now();
   const series = rangeSeries(summary.daily, dayKey(new Date(now - 13 * 86_400_000).toISOString()), dayKey(new Date(now).toISOString()));
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-5 lg:items-start">
       <Panel title="Envios nos últimos 14 dias" className="lg:col-span-3">
         <div className="h-52">
           <ResponsiveContainer width="100%" height="100%">

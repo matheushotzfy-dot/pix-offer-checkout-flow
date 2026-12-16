@@ -18,7 +18,7 @@ const field = "h-11 rounded-xl border border-input bg-card text-sm outline-none 
 
 const Count = ({ label, value, strong }: { label: string; value: number; strong?: boolean }) => (
   <div className="min-w-0 text-center lg:text-right">
-    <p className={cn("font-mono tabular-nums", strong ? "text-base font-extrabold text-foreground" : "text-sm font-semibold")}>{formatInt(value)}</p>
+    <p className={cn("font-mono tabular-nums", strong ? "text-sm font-extrabold text-primary" : "text-sm font-semibold")}>{formatInt(value)}</p>
     <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
   </div>
 );

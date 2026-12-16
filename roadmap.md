@@ -1,12 +1,20 @@
 # Roadmap
 
+## Só login, usuários mais completos e teste de carga (16/12/2026, noite)
+- [x] Página de apresentação removida; o site abre na tela de entrar com a logo — conferido em 1280, 390 e 320px
+- [x] Usuários e "Emitir novo usuário" redesenhados; ficha do usuário com números, produtos mais enviados, envios com foto, chave e requisições — conferido logado com usuário de teste temporário
+- [x] Chave de API sem "endereço de envio" (só chave e documentação)
+- [x] Calendário de datas personalizadas no resumo — conferido com 10/12 a 16/12
+- [x] Teste de carga: 200 envios a 100 por minuto + rajada de 100 de uma vez, 300 de 300 criados e conferidos no rastreio; reenvios não duplicam; dados de teste apagados
+- [x] Painel e rastreio do cliente no celular (390 e 320px) sem corte lateral
+
 ## Reembolsos: 5º dia útil, nova chave PIX e conclusão no 7º (16/12/2026)
 - [x] Etapas do reembolso e contagem de dias úteis — conferido: fim de semana, Natal e Sexta-feira Santa
 - [x] Tentativa falha com pedido de nova chave PIX no rastreio — conferido no navegador: CPF errado recusado, chave inválida recusada, chave salva uma única vez, tela volta para reembolso emitido
 - [x] Sem troca entre clientes — conferido com dois usuários e o mesmo CPF: cada pedido com a sua chave; prova de um pedido não serve para outro
 - [x] Conclusão automática só com chave e sem estar segurada; agendada 1 vez por dia — conferido com datas simuladas
 - [x] Página Reembolsos do painel (código de rastreio, etapa, chave, pagar, segurar, pedir outra chave) e reembolso depois da entrega — conferido pelas rotinas e por testes automáticos
-- [ ] Conferir a página Reembolsos logado — aguarda o dono abrir (não tenho a senha)
+- [x] Conferir a página Reembolsos logado — conferido com usuário de teste temporário: reembolso emitido aparece com código e prazo
 - [ ] Avisos por e-mail das etapas do reembolso — aguarda ligar o envio de e-mails
 
 ## Uso interno: usuários emitidos pelo administrador, sem créditos (16/12/2026)
@@ -14,7 +22,7 @@
 - [x] Envios por usuário com código, quantidade e contagens — conferido com 3 pedidos de teste
 - [x] Marcar como entregue e emitir reembolso pelo painel — conferido: entregue não pode ser reembolsado, reembolsado não pode ser entregue; rastreio mostra cada situação
 - [x] Créditos, cadastro público e painel do seller fora do ar — conferido: cadastro recusado, rotinas de crédito respondem 410, /cadastro e /app levam à tela de entrar
-- [ ] Conferir as telas novas do painel logado (Usuários, Rastreios) — aguarda o dono abrir (não tenho a senha); cobertas por testes automáticos
+- [x] Conferir as telas novas do painel logado (Usuários, Rastreios) — conferido com usuário de teste temporário
 - [ ] Fila de e-mails interna ainda aponta para o projeto de origem da cópia — inofensiva hoje; corrigir ao ligar os e-mails
 - [ ] E-mails de rastreio aos clientes dos sellers — aguarda ligar o Twilio Email
 - [ ] Rotinas automáticas (avisos de etapa, tentativas de entrega, reembolso por ausência) — não existem nesta cópia; criar após Twilio e ALERTS_CRON_TOKEN

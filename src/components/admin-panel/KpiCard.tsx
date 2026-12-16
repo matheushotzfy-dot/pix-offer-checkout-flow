@@ -24,7 +24,7 @@ export const KpiCard = ({ label, value, hint, Icon, tone = "primary" }: KpiCardP
         <Icon className="h-4 w-4" />
       </span>
     </div>
-    <p className="mt-3 break-words font-pro text-xl font-extrabold tracking-tight sm:text-2xl">{value}</p>
+    <p className="mt-3 break-words font-pro text-[17px] font-extrabold tracking-tight sm:text-2xl">{value}</p>
     {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
   </div>
 );

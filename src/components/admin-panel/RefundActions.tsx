@@ -52,14 +52,14 @@ export const RefundActions = ({ refund }: { refund: AdminRefund }) => {
       </Button>}
       {hasKey && <AlertDialog>
         <AlertDialogTrigger asChild><Button variant="outline" size="sm" disabled={reset.isPending}>{reset.isPending ? <Loader2 className="animate-spin" /> : <KeyRound />}Pedir outra chave</Button></AlertDialogTrigger>
-        <AlertDialogContent className="theme-pro border-border">
+        <AlertDialogContent className="theme-pro platform-shell border-border">
           <AlertDialogHeader><AlertDialogTitle>Pedir outra chave PIX ao cliente?</AlertDialogTitle>
             <AlertDialogDescription>A chave atual é apagada e o cliente volta a ver o aviso de tentativa falha com o formulário. Use quando a chave cadastrada não pertence ao comprador ou o PIX voltou.</AlertDialogDescription></AlertDialogHeader>
           <AlertDialogFooter><AlertDialogCancel>Voltar</AlertDialogCancel><AlertDialogAction onClick={() => reset.mutate()}>Apagar e pedir outra</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>}
       <Dialog open={open} onOpenChange={(o) => !pay.isPending && setOpen(o)}>
-        <DialogContent className="theme-pro border-border">
+        <DialogContent className="theme-pro platform-shell border-border">
           <DialogHeader>
             <DialogTitle className="font-pro">Confirmar reembolso pago do envio {refund.tracking_code}?</DialogTitle>
             <DialogDescription>{formatBRL(refund.amount_cents)} para {refund.customer_name}. O cliente passa a ver "Reembolso efetuado com sucesso". Marque só depois de pagar; não dá para desfazer.</DialogDescription>

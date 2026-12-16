@@ -12,7 +12,7 @@ import type { AdminRefundRow } from "@/components/admin/RefundRequestCard";
 import { Empty } from "./KpiCard";
 import { RefundRow } from "./RefundRow";
 
-const field = "h-9 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const field = "h-11 w-full min-w-0 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Solicitações de clientes que ainda aguardam a aprovação da equipe. */
 const useIntakes = () =>
@@ -47,10 +47,10 @@ export const RefundsSection = ({ data }: { data: AdminData }) => {
   ];
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {cards.map(([key, label, total, hint]) => (
           <button key={key} onClick={() => setStage(stage === key ? "" : key)} aria-pressed={stage === key}
-            className={cn("rounded-2xl border bg-card p-5 text-left shadow-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", stage === key ? "border-primary" : "border-border")}>
+            className={cn("rounded-2xl border bg-card p-4 text-left sm:p-5 shadow-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", stage === key ? "border-primary" : "border-border")}>
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
             <p className="mt-2 font-pro text-2xl font-extrabold tabular-nums">{counts.isPending ? "…" : formatInt(total)}</p>
             <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
@@ -68,7 +68,7 @@ export const RefundsSection = ({ data }: { data: AdminData }) => {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-pro text-sm font-bold">Reembolsos emitidos</h2>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3 lg:w-auto">
             <select value={stage} onChange={(e) => setStage(e.target.value as RefundStage | "")} aria-label="Filtrar por etapa" className={field}>
               {REFUND_STAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
@@ -76,7 +76,7 @@ export const RefundsSection = ({ data }: { data: AdminData }) => {
               <option value="">Todos os usuários</option>
               {data.stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Código, cliente ou CPF" aria-label="Buscar reembolso" className={cn(field, "w-56 px-3")} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Código, cliente ou CPF" aria-label="Buscar reembolso" className={cn(field, "px-3 lg:w-56")} />
           </div>
         </div>
         {refunds.isError ? <p role="alert" className="text-sm text-destructive">Não foi possível carregar os reembolsos. Tente atualizar.</p>

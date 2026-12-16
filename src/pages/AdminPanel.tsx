@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { LayoutDashboard, Loader2, LogOut, Package, RefreshCw, ShieldAlert, Truck, Users, Webhook } from "lucide-react";
+import { LayoutDashboard, Loader2, Package, RefreshCw, ShieldAlert, Truck, Users, Webhook } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PlatformShell } from "@/components/platform/PlatformShell";
 import { Button } from "@/components/ui/button";
@@ -93,9 +93,6 @@ const AdminPanel = () => {
           <div className="flex items-center gap-2">
             <Button variant="outline" size="icon" onClick={() => query.refetch()} aria-label="Atualizar">
               <RefreshCw className={cn("h-4 w-4", query.isFetching && "animate-spin")} />
-            </Button>
-            <Button variant="outline" size="icon" onClick={signOut} aria-label="Sair" className="lg:hidden">
-              <LogOut className="h-4 w-4" />
             </Button>
           </div>
         </header>

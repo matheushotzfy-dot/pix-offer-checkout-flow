@@ -31,7 +31,7 @@ export const UserKeyActions = ({ store }: { store: AdminStore }) => {
     <div className="flex flex-wrap gap-2">
       <AlertDialog>
         <AlertDialogTrigger asChild><Button variant="outline" size="sm" disabled={rotate.isPending}>{rotate.isPending ? <Loader2 className="animate-spin" /> : <KeyRound />}Gerar nova chave</Button></AlertDialogTrigger>
-        <AlertDialogContent className="theme-pro border-border">
+        <AlertDialogContent className="theme-pro platform-shell border-border">
           <AlertDialogHeader><AlertDialogTitle>Gerar nova chave para {store.name}?</AlertDialogTitle>
             <AlertDialogDescription>A chave atual para de funcionar na hora. O seller precisa receber a nova para continuar enviando pedidos.</AlertDialogDescription></AlertDialogHeader>
           <AlertDialogFooter><AlertDialogCancel>Voltar</AlertDialogCancel><AlertDialogAction onClick={() => rotate.mutate()}>Gerar nova chave</AlertDialogAction></AlertDialogFooter>
@@ -39,7 +39,7 @@ export const UserKeyActions = ({ store }: { store: AdminStore }) => {
       </AlertDialog>
       <AlertDialog>
         <AlertDialogTrigger asChild><Button variant="outline" size="sm" disabled={toggle.isPending}>{toggle.isPending ? <Loader2 className="animate-spin" /> : <Power />}{active ? "Desativar usuário" : "Reativar usuário"}</Button></AlertDialogTrigger>
-        <AlertDialogContent className="theme-pro border-border">
+        <AlertDialogContent className="theme-pro platform-shell border-border">
           <AlertDialogHeader><AlertDialogTitle>{active ? `Desativar ${store.name}?` : `Reativar ${store.name}?`}</AlertDialogTitle>
             <AlertDialogDescription>{active ? "A chave deixa de aceitar pedidos novos. Os envios já registrados continuam no rastreio e no painel." : "A chave volta a aceitar pedidos."}</AlertDialogDescription></AlertDialogHeader>
           <AlertDialogFooter><AlertDialogCancel>Voltar</AlertDialogCancel><AlertDialogAction onClick={() => toggle.mutate()}>{active ? "Desativar" : "Reativar"}</AlertDialogAction></AlertDialogFooter>
