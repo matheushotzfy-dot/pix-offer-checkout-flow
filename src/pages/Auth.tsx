@@ -46,7 +46,7 @@ const Auth = ({ mode }: { mode: Mode }) => {
           toast({ title: "Informe o nome da sua loja", variant: "destructive" });
           return;
         }
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
@@ -55,7 +55,8 @@ const Auth = ({ mode }: { mode: Mode }) => {
           },
         });
         if (error) throw error;
-        setSignupDone(true);
+        // Com a confirmação desligada a sessão já vem pronta e o painel abre sozinho.
+        if (!data.session) setSignupDone(true);
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
