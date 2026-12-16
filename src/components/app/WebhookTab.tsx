@@ -100,13 +100,10 @@ const WebhookTab = ({ store }: { store: Store }) => {
     if (regenerating) return;
     if (!window.confirm("Gerar um novo link? O link atual para de funcionar imediatamente e você precisará colar o novo no gateway.")) return;
     setRegenerating(true);
-    const newKey = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
-    const { error } = await supabase
-      .from("stores")
-      .update({ api_key: newKey })
-      .eq("id", store.id);
+    // A chave nova é gerada no servidor; o navegador nunca escolhe o valor.
+    const { data: newKey, error } = await supabase.rpc("rotate_store_api_key");
     setRegenerating(false);
-    if (error) {
+    if (error || typeof newKey !== "string" || !newKey) {
       toast({ title: "Não foi possível gerar novo link", variant: "destructive" });
       return;
     }
@@ -204,7 +201,7 @@ const WebhookTab = ({ store }: { store: Store }) => {
                 <p className="font-bold text-ink">Webhook funcionando. Rastreio {test.tracking_code} criado.</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {test.duplicate_blocked ? "Reenvio do mesmo pedido não gerou duplicata. " : "Atenção: verificação de duplicata não confirmada. "}
-                  {test.refunded ? "Rastreio de teste removido e crédito devolvido." : "Não foi possível devolver o crédito do teste."}
+                  {test.refunded ? "Rastreio de teste removido; se consumiu crédito, ele foi devolvido." : "Não foi possível remover o rastreio de teste."}
                 </p>
               </>
             ) : (

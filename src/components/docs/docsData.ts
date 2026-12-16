@@ -63,7 +63,7 @@ if ($status >= 400) throw new RuntimeException($data['error'] ?? 'Falha na integ
 type Field = [name: string, type: string, required: boolean, rule: string];
 export const FIELDS: Field[] = [
   ["client_reference_id", "string", false, "Até 120 caracteres; recomendado. Referência única por loja evita duplicação no reenvio."],
-  ["items", "lista", false, "Use quando o pedido tem mais de um produto: até 20 itens, cada um com name, image_url (https), quantity e, se quiser, description e amount_cents. Quando enviado, substitui os quatro campos de produto abaixo."],
+  ["items", "lista", false, "Use quando o pedido tem mais de um produto: até 20 itens, cada um com name, image_url (https), quantity e, se quiser, description (aparece no rastreio) e amount_cents (preço de uma unidade, em centavos). Quando enviado, substitui os quatro campos de produto abaixo."],
   ["product_name", "string", true, "Até 120 caracteres. Dispensado quando você envia items"],
   ["product_description", "string", false, "Até 500 caracteres"],
   ["product_image_url", "string (URL)", true, "URL pública começando com https://, até 1000 caracteres. É a foto que o cliente vê no rastreio"],
@@ -73,7 +73,7 @@ export const FIELDS: Field[] = [
   ["customer_cpf", "string", true, "CPF válido com 11 dígitos; pontos e traço são removidos automaticamente"],
   ["customer_email", "string", true, "E-mail válido, até 255 caracteres"],
   ["customer_phone", "string", true, "DDD + número, 10 ou 11 dígitos, sem +55; parênteses, espaços e traços são removidos"],
-  ["cep", "string", true, "8 dígitos; o traço é removido automaticamente"],
+  ["cep", "string", true, "8 dígitos; o traço é removido automaticamente. Precisa pertencer ao estado informado em address_state"],
   ["address_street", "string", true, "Rua / avenida, até 160 caracteres"],
   ["address_number", "string", true, "Número, até 20 caracteres"],
   ["address_complement", "string", false, "Até 120 caracteres; pode ser omitido, vazio ou null"],

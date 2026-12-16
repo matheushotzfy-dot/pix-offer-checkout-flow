@@ -173,7 +173,7 @@ Deno.serve(async (req) => {
   };
   const BY_QTY: Record<number, string> = { 1: "single", 2: "duo", 3: "trio", 4: "mega", 5: "mega" };
 
-  interface Item { kind: string; offer_id: string | null; title: string; quantity: number; amount_cents: number | null; image_url?: string }
+  interface Item { kind: string; offer_id: string | null; title: string; quantity: number; amount_cents: number | null; image_url?: string; unit_amount_cents?: number | null; description?: string | null }
   const items: Item[] = [];
 
   const pushOrderItems = (o: any) => {
@@ -228,7 +228,7 @@ Deno.serve(async (req) => {
   // Pedido de vendedor: nome, foto e quantidade exatamente como a loja enviou.
   const sellerList = order.store_id ? sellerItems(order) : [];
   if (sellerList.length) {
-    sellerList.forEach((i) => items.push({ kind: "seller", offer_id: null, title: i.name, quantity: i.quantity, amount_cents: null, image_url: i.image_url || undefined }));
+    sellerList.forEach((i) => items.push({ kind: "seller", offer_id: null, title: i.name, quantity: i.quantity, amount_cents: null, image_url: i.image_url || undefined, unit_amount_cents: i.amount_cents, description: i.description }));
   } else {
     pushOrderItems(order);
     siblings.forEach(pushOrderItems);

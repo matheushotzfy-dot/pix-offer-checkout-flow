@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 // Os módulos compartilhados com o servidor leem variáveis pelo Deno.
 vi.hoisted(() => { (globalThis as { Deno?: unknown }).Deno ??= { env: { get: () => undefined } }; });
-import { parseSellerOrder, trackingCode } from "../../supabase/functions/_shared/seller-order";
-import { sellerItems, shipmentItems } from "../../supabase/functions/_shared/shipping-brand";
+import { cleanText, parseSellerOrder, trackingCode, ufForCep } from "../../supabase/functions/_shared/seller-order";
+import { resolveSiteUrl, sellerItems, shipmentItems } from "../../supabase/functions/_shared/shipping-brand";
 import { refundItems } from "../../supabase/functions/_shared/refund-rules";
 
 const base = {
@@ -80,8 +80,8 @@ describe("produtos do vendedor no rastreio, nos e-mails e no reembolso", () => {
 
   it("mostra nome e quantidade enviados pela loja, e nunca uma foto que não seja https", () => {
     expect(sellerItems(order)).toEqual([
-      { name: "Camiseta", image_url: "https://loja.example/c.jpg", quantity: 1 },
-      { name: "Boné", image_url: "", quantity: 3 },
+      { name: "Camiseta", image_url: "https://loja.example/c.jpg", quantity: 1, amount_cents: null, description: null },
+      { name: "Boné", image_url: "", quantity: 3, amount_cents: null, description: null },
     ]);
     expect(shipmentItems(order)).toEqual(["1× Camiseta", "3× Boné"]);
   });
@@ -93,5 +93,72 @@ describe("produtos do vendedor no rastreio, nos e-mails e no reembolso", () => {
   it("pedido antigo da loja continua com o produto da loja antiga", () => {
     expect(sellerItems({ offer_type: "single", quantity: 1 })).toEqual([]);
     expect(refundItems({ offer_type: "single", quantity: 1 })[0].title).toBe("Guarda-chuva Dobrável Vivenpro");
+  });
+});
+
+describe("endereço, valores e descrições do pedido do vendedor", () => {
+  it("recusa CEP que pertence a outro estado, porque a rota do rastreio segue o estado", () => {
+    const r = parseSellerOrder({ ...base, address_state: "RJ" });
+    expect(r.ok).toBe(false);
+    if (r.ok !== false) return;
+    expect(r.invalid_fields).toContain("cep");
+    expect(r.message).toContain("este CEP é de SP");
+  });
+
+  it("aceita CEP do mesmo estado em todas as regiões", () => {
+    const cases: Array<[string, string]> = [["20040-020", "RJ"], ["30130-010", "MG"], ["69005-040", "AM"], ["69301-380", "RR"],
+      ["69900-062", "AC"], ["70040-010", "DF"], ["72800-000", "GO"], ["76801-059", "RO"], ["77001-002", "TO"], ["90010-150", "RS"]];
+    for (const [cep, uf] of cases) {
+      expect(ufForCep(cep.replace("-", ""))).toBe(uf);
+      expect(parseSellerOrder({ ...base, cep, address_state: uf }).ok).toBe(true);
+    }
+  });
+
+  it("recusa CEP que não existe em nenhuma faixa", () => {
+    const r = parseSellerOrder({ ...base, cep: "00000-000" });
+    expect(r.ok).toBe(false);
+    if (r.ok === false) expect(r.invalid_fields).toContain("cep");
+  });
+
+  it("limpa espaços repetidos e caracteres invisíveis de nomes e endereço", () => {
+    expect(cleanText("  Av.\u200B  Paulista\n ")).toBe("Av. Paulista");
+    const r = parseSellerOrder({ ...base, customer_name: "  Maria \t Silva ", address_city: "São\u00A0 Paulo", product_name: " Tênis\u200B  Runner " });
+    expect(r.ok).toBe(true);
+    if (r.ok !== true) return;
+    expect(r.order.customer_name).toBe("Maria Silva");
+    expect(r.order.address_city).toBe("São Paulo");
+    expect(r.order.items[0].name).toBe("Tênis Runner");
+  });
+
+  it("guarda o preço da unidade e a descrição de cada produto e os entrega ao rastreio, ao e-mail e ao reembolso", () => {
+    const { product_name: _n, product_image_url: _i, quantity: _q, ...rest } = base;
+    const r = parseSellerOrder({ ...rest, items: [
+      { name: "Camiseta", image_url: "https://loja.example/c.jpg", quantity: 2, amount_cents: 5990, description: "Tamanho M, azul" },
+      { name: "Boné", image_url: "https://loja.example/b.jpg", quantity: 1 },
+    ] });
+    expect(r.ok).toBe(true);
+    if (r.ok !== true) return;
+    const order = { store_id: "s1", offer_type: "seller", items: r.order.items };
+    expect(sellerItems(order)).toEqual([
+      { name: "Camiseta", image_url: "https://loja.example/c.jpg", quantity: 2, amount_cents: 5990, description: "Tamanho M, azul" },
+      { name: "Boné", image_url: "https://loja.example/b.jpg", quantity: 1, amount_cents: null, description: null },
+    ]);
+    expect(shipmentItems(order)).toEqual(["2× Camiseta — R$ 59,90 cada", "1× Boné"]);
+    expect(refundItems(order)[0]).toMatchObject({ title: "Camiseta", quantity: 2, unit_amount_cents: 5990, description: "Tamanho M, azul" });
+  });
+
+  it("recusa descrição com mais de 500 caracteres", () => {
+    const r = parseSellerOrder({ ...base, product_description: "a".repeat(501) });
+    expect(r.ok).toBe(false);
+    if (r.ok === false) expect(r.invalid_fields).toContain("product_description");
+  });
+});
+
+describe("endereço usado nos links de rastreio", () => {
+  it("usa o endereço configurado quando é https e ignora valores de exemplo ou vazios", () => {
+    expect(resolveSiteUrl("https://rastreio.exemplo.com.br/")).toBe("https://rastreio.exemplo.com.br");
+    for (const bad of ["PLACEHOLDER_VALUE_TO_BE_REPLACED", "", undefined, "http://inseguro.com", "https://semponto"]) {
+      expect(resolveSiteUrl(bad)).toMatch(/^https:\/\/[^/]+\.lovable\.app$/);
+    }
   });
 });

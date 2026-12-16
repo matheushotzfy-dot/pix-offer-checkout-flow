@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit_logs: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          details: Json | null
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+        }
+        Relationships: []
+      }
       admin_focus_messages: {
         Row: {
           archived_at: string | null
@@ -590,6 +615,7 @@ export type Database = {
           address_state: string
           address_street: string
           amount_cents: number
+          billing_mode: string
           brush_cents: number
           brush_mode: string
           brush_units: number
@@ -672,6 +698,7 @@ export type Database = {
           address_state: string
           address_street: string
           amount_cents: number
+          billing_mode?: string
           brush_cents?: number
           brush_mode?: string
           brush_units?: number
@@ -753,6 +780,7 @@ export type Database = {
           address_state?: string
           address_street?: string
           amount_cents?: number
+          billing_mode?: string
           brush_cents?: number
           brush_mode?: string
           brush_units?: number
@@ -1286,6 +1314,14 @@ export type Database = {
         Args: { p_amount: number; p_note: string; p_store_id: string }
         Returns: number
       }
+      admin_daily_trackings: {
+        Args: { p_days?: number }
+        Returns: {
+          credit_orders: number
+          day: string
+          external_orders: number
+        }[]
+      }
       admin_decoy_stats: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -1338,6 +1374,37 @@ export type Database = {
           submit_without_kit: number
         }[]
       }
+      admin_search_orders: {
+        Args: { p_term: string }
+        Returns: {
+          address_city: string
+          address_state: string
+          amount_cents: number
+          created_at: string
+          customer_name: string
+          delivered_at: string
+          id: string
+          items: Json
+          status: string
+          store_id: string
+        }[]
+      }
+      admin_set_credit_mode: { Args: { p_enabled: boolean }; Returns: boolean }
+      admin_store_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cancelled: number
+          credit_orders: number
+          delivered: number
+          external_orders: number
+          last_30_days: number
+          last_7_days: number
+          last_order_at: string
+          store_id: string
+          today: number
+          total: number
+        }[]
+      }
       admin_upsell_stage_counts: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -1383,6 +1450,10 @@ export type Database = {
       consume_credit_and_create_order: {
         Args: { p: Json; p_store_id: string }
         Returns: Json
+      }
+      credit_mode_enabled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       credit_purchase_paid: {
         Args: { p_purchase_id: string }
@@ -1509,12 +1580,27 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      rotate_store_api_key: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       store_order_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
           cancelled: number
           delivered: number
           last_30_days: number
+          total: number
+        }[]
+      }
+      store_order_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cancelled: number
+          delivered: number
+          last_30_days: number
+          last_7_days: number
+          today: number
           total: number
         }[]
       }

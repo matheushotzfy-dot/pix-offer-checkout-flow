@@ -17,7 +17,8 @@ export interface StoreSummary {
 export function storeSummary(data: AdminData, storeId: string): StoreSummary {
   const paid = data.purchases.filter((p) => p.store_id === storeId && p.status === "paid");
   const tx = data.transactions.filter((t) => t.store_id === storeId);
-  const ships = data.shipments.filter((s) => s.store_id === storeId);
+  // Contagem vinda do servidor: a lista de rastreios do painel traz só os mais recentes.
+  const stats = data.storeStats.find((s) => s.store_id === storeId);
   const logs = data.logs.filter((l) => l.store_id === storeId);
   const ok = logs.filter((l) => l.status === "success").length;
   const sumKind = (k: string) => tx.filter((t) => t.kind === k).reduce((a, t) => a + t.amount, 0);
@@ -28,9 +29,9 @@ export function storeSummary(data: AdminData, storeId: string): StoreSummary {
     creditsRefunded: sumKind("refund"),
     manualAdjust: sumKind("adjust"),
     balance: data.wallets.find((w) => w.store_id === storeId)?.balance ?? 0,
-    shipments: ships.length,
+    shipments: stats?.total ?? 0,
     requests: logs.length,
     successRate: logs.length ? Math.round((ok / logs.length) * 100) : null,
-    lastShipmentAt: ships.reduce<string | null>((m, s) => (!m || s.created_at > m ? s.created_at : m), null),
+    lastShipmentAt: stats?.last_order_at ?? null,
   };
 }

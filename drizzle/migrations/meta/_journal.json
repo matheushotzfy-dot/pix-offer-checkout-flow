@@ -22,6 +22,20 @@
       "when": 1797454426226,
       "tag": "0002_close_public_order_creation",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797455414612,
+      "tag": "0003_credit_mode_stats_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797455670723,
+      "tag": "0004_admin_search_orders",
+      "breakpoints": true
     }
   ]
 }

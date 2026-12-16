@@ -11,7 +11,7 @@ export function RefundProducts({ purchase }: RefundProductsProps) {
         <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
           {image ? <img src={image} alt={item.title} className="h-full w-full object-contain p-1" /> : <Package className="h-8 w-8 text-muted-foreground" />}
         </div>
-        <div className="min-w-0"><p className="text-sm font-bold leading-relaxed">{item.title}</p><p className="mt-1 text-xs text-muted-foreground">{item.quantity} {item.quantity === 1 ? "unidade" : "unidades"}</p>{item.colors && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.colors}</p>}</div>
+        <div className="min-w-0"><p className="text-sm font-bold leading-relaxed">{item.title}</p><p className="mt-1 text-xs text-muted-foreground">{item.quantity} {item.quantity === 1 ? "unidade" : "unidades"}{typeof item.unit_amount_cents === "number" ? ` · ${formatBRL(item.unit_amount_cents)} cada` : ""}</p>{item.description && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>}{item.colors && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.colors}</p>}</div>
       </div>;
     })}
     <div className="flex justify-between border-t border-border pt-4 text-sm"><span>Valor total da compra</span><strong className="font-display text-primary">{formatBRL(purchase.amount_cents)}</strong></div>

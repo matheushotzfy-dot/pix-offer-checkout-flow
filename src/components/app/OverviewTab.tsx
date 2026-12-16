@@ -8,6 +8,7 @@ import type { Store } from "@/pages/Dashboard";
 
 interface Stats {
   balance: number;
+  total: number; today: number; week: number;
   shipmentsMonth: number;
   lastShipments: Array<{
     id: string;
@@ -27,7 +28,7 @@ const STATUS_LABEL: Record<string, string> = {
   returned: "Devolvido",
 };
 
-const OverviewTab = ({ store }: { store: Store }) => {
+const OverviewTab = ({ store, creditMode = true }: { store: Store; creditMode?: boolean }) => {
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
@@ -35,12 +36,15 @@ const OverviewTab = ({ store }: { store: Store }) => {
     (async () => {
       const [walletRes, statsRes, lastRes] = await Promise.all([
         supabase.from("credit_wallets").select("balance").eq("store_id", store.id).maybeSingle(),
-        supabase.rpc("store_order_stats"),
+        supabase.rpc("store_order_summary"),
         supabase.rpc("store_orders", { p_limit: 5 }),
       ]);
       if (cancelled) return;
       setStats({
         balance: walletRes.data?.balance ?? 0,
+        total: Number(statsRes.data?.[0]?.total ?? 0),
+        today: Number(statsRes.data?.[0]?.today ?? 0),
+        week: Number(statsRes.data?.[0]?.last_7_days ?? 0),
         shipmentsMonth: Number(statsRes.data?.[0]?.last_30_days ?? 0),
         lastShipments: (lastRes.data ?? []).map((o) => ({
           id: o.id, tracking_code: o.tracking_code, customer_name: o.customer_name, address_city: o.address_city,
@@ -51,14 +55,18 @@ const OverviewTab = ({ store }: { store: Store }) => {
     return () => { cancelled = true; };
   }, [store.id]);
 
+  const n = (v: number | undefined) => (stats && v !== undefined ? v.toLocaleString("pt-BR") : "…");
   const cards = [
-    { Icon: Coins, label: "Saldo de créditos", value: stats ? String(stats.balance) : "…" },
-    { Icon: TrendingUp, label: "Rastreios nos últimos 30 dias", value: stats ? String(stats.shipmentsMonth) : "…" },
+    ...(creditMode ? [{ Icon: Coins, label: "Saldo de créditos", value: n(stats?.balance) }] : []),
+    { Icon: Truck, label: "Rastreios hoje", value: n(stats?.today) },
+    { Icon: TrendingUp, label: "Últimos 7 dias", value: n(stats?.week) },
+    { Icon: TrendingUp, label: "Últimos 30 dias", value: n(stats?.shipmentsMonth) },
+    { Icon: Webhook, label: "Total de rastreios", value: n(stats?.total) },
   ];
 
   return (
     <div className="space-y-8">
-      <div className="overview-metrics grid grid-cols-1 sm:grid-cols-2 gap-0">
+      <div className="overview-metrics grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-0">
         {cards.map(({ Icon, label, value }) => (
           <div key={label} className="overview-metric flex items-start gap-4 py-7 sm:px-7">
             <span className="h-10 w-10 rounded-full bg-cobalt-soft text-primary flex items-center justify-center shrink-0">

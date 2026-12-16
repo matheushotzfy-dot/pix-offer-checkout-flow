@@ -43,7 +43,7 @@ export const CreditsTab = ({ data, storeId }: { data: AdminData; storeId: string
 
 export const ShipmentsList = ({ data, storeId }: { data: AdminData; storeId: string }) => {
   const rows = data.shipments.filter((s) => s.store_id === storeId);
-  if (!rows.length) return <Empty text="Nenhum rastreio criado." />;
+  if (!rows.length) return <Empty text="Nenhum rastreio entre os mais recentes da plataforma." />;
   return (
     <ul className="divide-y divide-border">{rows.map((s) => (
       <Row key={s.id}>

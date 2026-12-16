@@ -43,6 +43,32 @@ const LABELS: Record<string, string> = {
   address_state: "Estado (UF)",
 };
 
+/** Faixas de CEP (5 primeiros dígitos) de cada UF, conforme a divisão postal dos Correios. */
+const CEP_RANGES: Record<string, Array<[number, number]>> = {
+  SP: [[1000, 19999]], RJ: [[20000, 28999]], ES: [[29000, 29999]], MG: [[30000, 39999]], BA: [[40000, 48999]],
+  SE: [[49000, 49999]], PE: [[50000, 56999]], AL: [[57000, 57999]], PB: [[58000, 58999]], RN: [[59000, 59999]],
+  CE: [[60000, 63999]], PI: [[64000, 64999]], MA: [[65000, 65999]], PA: [[66000, 68899]], AP: [[68900, 68999]],
+  AM: [[69000, 69299], [69400, 69899]], RR: [[69300, 69399]], AC: [[69900, 69999]],
+  DF: [[70000, 72799], [73000, 73699]], GO: [[72800, 72999], [73700, 76799]], RO: [[76800, 76999]],
+  TO: [[77000, 77999]], MT: [[78000, 78899]], MS: [[79000, 79999]], PR: [[80000, 87999]], SC: [[88000, 89999]],
+  RS: [[90000, 99999]],
+};
+
+/** UF a que o CEP pertence, ou null quando o CEP não cai em nenhuma faixa. */
+export function ufForCep(cep: string): string | null {
+  if (!/^\d{8}$/.test(cep)) return null;
+  const prefix = Number(cep.slice(0, 5));
+  for (const [uf, ranges] of Object.entries(CEP_RANGES)) {
+    if (ranges.some(([from, to]) => prefix >= from && prefix <= to)) return uf;
+  }
+  return null;
+}
+
+/** Remove caracteres invisíveis e de controle e une espaços repetidos. */
+export function cleanText(v: string): string {
+  return v.normalize("NFC").replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202F\u2060\uFEFF]/g, " ").replace(/\s+/g, " ").trim();
+}
+
 const digits = (v: unknown): string => (typeof v === "string" || typeof v === "number" ? String(v).replace(/\D/g, "") : "");
 
 export function validCpf(cpf: string): boolean {
@@ -80,7 +106,7 @@ export function parseSellerOrder(input: unknown): SellerOrderResult {
       return null;
     }
     if (typeof raw !== "string" && typeof raw !== "number") { problems.push([key, "inválido (texto esperado)"]); return null; }
-    const s = String(raw).trim();
+    const s = cleanText(String(raw));
     if (!s) { if (required) problems.push([key, "ausente"]); return null; }
     if (s.length > max) { problems.push([key, `inválido (máx. ${max} caracteres)`]); return null; }
     return s;
@@ -91,14 +117,14 @@ export function parseSellerOrder(input: unknown): SellerOrderResult {
   // Produtos: lista `items` ou os campos de produto único.
   const items: SellerItem[] = [];
   const pushItem = (src: Record<string, unknown>, prefix: string, keys: { name: string; image: string; qty: string; desc: string }) => {
-    const name = typeof src[keys.name] === "string" ? (src[keys.name] as string).trim() : "";
+    const name = typeof src[keys.name] === "string" ? cleanText(src[keys.name] as string) : "";
     if (!name) problems.push([`${prefix}${keys.name}`, "ausente"]);
     else if (name.length > 120) problems.push([`${prefix}${keys.name}`, "inválido (máx. 120 caracteres)"]);
     if (!validImageUrl(src[keys.image])) problems.push([`${prefix}${keys.image}`, src[keys.image] ? "inválido (URL pública https://)" : "ausente"]);
     const qty = int(src[keys.qty]);
     if (qty === null || qty < 1 || qty > 999) problems.push([`${prefix}${keys.qty}`, src[keys.qty] === undefined ? "ausente" : "inválido (1 a 999)"]);
     const descRaw = src[keys.desc];
-    const desc = typeof descRaw === "string" ? descRaw.trim() : "";
+    const desc = typeof descRaw === "string" ? cleanText(descRaw) : "";
     if (desc.length > 500) problems.push([`${prefix}${keys.desc}`, "inválido (máx. 500 caracteres)"]);
     const itemAmount = src.amount_cents === undefined || src.amount_cents === null || prefix === "" ? null : int(src.amount_cents);
     if (prefix !== "" && src.amount_cents !== undefined && src.amount_cents !== null && (itemAmount === null || itemAmount > 100_000_000)) {
@@ -151,6 +177,12 @@ export function parseSellerOrder(input: unknown): SellerOrderResult {
   const stateRaw = text("address_state", 2);
   const state = stateRaw ? stateRaw.toUpperCase() : null;
   if (state !== null && !UFS.includes(state)) problems.push(["address_state", "inválido (sigla de 2 letras, ex.: SP)"]);
+  // A rota do rastreio é montada pelo estado: CEP de outro estado geraria o trajeto errado.
+  if (cep.length === 8 && state !== null && UFS.includes(state)) {
+    const cepUf = ufForCep(cep);
+    if (cepUf === null) problems.push(["cep", "inválido (CEP inexistente)"]);
+    else if (cepUf !== state) problems.push(["cep", `não pertence ao estado ${state} (este CEP é de ${cepUf})`]);
+  }
 
   if (problems.length > 0) {
     const label = (field: string) => {

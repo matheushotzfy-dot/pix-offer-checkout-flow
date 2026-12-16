@@ -15,7 +15,20 @@ export interface AdminShipment {
 }
 export interface AdminLog { id: string; store_id: string | null; status: string; error_message: string | null; created_at: string }
 
+/** Contagem de rastreios de uma loja, calculada no servidor. */
+export interface AdminStoreStats {
+  store_id: string; total: number; today: number; last_7_days: number; last_30_days: number;
+  delivered: number; cancelled: number; credit_orders: number; external_orders: number; last_order_at: string | null;
+}
+/** Rastreios criados por dia (fuso de São Paulo), separados por forma de cobrança. */
+export interface AdminDailyTrackings { day: string; credit_orders: number; external_orders: number }
+
+/** Quantos rastreios recentes a lista do painel carrega; os totais vêm do servidor. */
+export const RECENT_SHIPMENTS = 500;
+
 export interface AdminData {
+  storeStats: AdminStoreStats[];
+  daily: AdminDailyTrackings[];
   stores: AdminStore[];
   wallets: AdminWallet[];
   purchases: AdminPurchase[];
@@ -50,6 +63,19 @@ const toShipment = (o: OrderRow): AdminShipment => ({
   amount_cents: o.amount_cents, status: shipmentStatus(o), created_at: o.created_at, delivered_at: o.delivered_at,
 });
 
+/** Busca no servidor por código, cliente, número do pedido da loja ou CPF (qualquer data). */
+export const useAdminOrderSearch = (term: string) =>
+  useQuery<AdminShipment[]>({
+    queryKey: ["admin-order-search", term],
+    enabled: term.length >= 3,
+    staleTime: 10_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_search_orders", { p_term: term });
+      if (error) throw new Error(error.message);
+      return ((data ?? []) as OrderRow[]).map(toShipment);
+    },
+  });
+
 const PAGE = 1000;
 
 type PageResult<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
@@ -73,15 +99,29 @@ export const useAdminData = (userId: string | null) =>
     staleTime: 15_000,
     refetchInterval: 30_000,
     queryFn: async () => {
-      const [stores, wallets, purchases, transactions, shipments, logs] = await Promise.all([
+      const [stores, wallets, purchases, transactions, shipments, logs, storeStats, daily] = await Promise.all([
         all<AdminStore>((a, b) => supabase.from("stores").select("id, name, user_id, created_at").order("created_at", { ascending: false }).order("id").range(a, b)),
         all<AdminWallet>((a, b) => supabase.from("credit_wallets").select("store_id, balance").order("store_id").range(a, b)),
         all<AdminPurchase>((a, b) => supabase.from("credit_purchases").select("id, store_id, package_key, credits, amount_cents, status, created_at").order("created_at", { ascending: false }).order("id").range(a, b)),
         all<AdminTx>((a, b) => supabase.from("credit_transactions").select("id, store_id, kind, amount, note, created_at").order("created_at", { ascending: false }).order("id").range(a, b)),
-        all<OrderRow>((a, b) => supabase.from("orders").select("id, store_id, items, customer_name, address_city, address_state, amount_cents, status, created_at, delivered_at").not("store_id", "is", null).order("created_at", { ascending: false }).order("id").range(a, b)).then((rows) => rows.map(toShipment)),
+        // Só os rastreios mais recentes; as contagens por loja e por dia vêm agregadas do servidor.
+        supabase.from("orders").select("id, store_id, items, customer_name, address_city, address_state, amount_cents, status, created_at, delivered_at").not("store_id", "is", null).order("created_at", { ascending: false }).order("id").range(0, RECENT_SHIPMENTS - 1)
+          .then(({ data, error }) => { if (error) throw new Error(error.message); return ((data ?? []) as OrderRow[]).map(toShipment); }),
         all<AdminLog>((a, b) => supabase.from("webhook_logs").select("id, store_id, status, error_message, created_at").order("created_at", { ascending: false }).order("id").range(a, b)),
+        supabase.rpc("admin_store_stats").then(({ data, error }) => {
+          if (error) throw new Error(error.message);
+          return (data ?? []).map((r): AdminStoreStats => ({
+            store_id: r.store_id, total: Number(r.total), today: Number(r.today), last_7_days: Number(r.last_7_days),
+            last_30_days: Number(r.last_30_days), delivered: Number(r.delivered), cancelled: Number(r.cancelled),
+            credit_orders: Number(r.credit_orders), external_orders: Number(r.external_orders), last_order_at: r.last_order_at,
+          }));
+        }),
+        supabase.rpc("admin_daily_trackings", { p_days: 31 }).then(({ data, error }) => {
+          if (error) throw new Error(error.message);
+          return (data ?? []).map((r): AdminDailyTrackings => ({ day: r.day, credit_orders: Number(r.credit_orders), external_orders: Number(r.external_orders) }));
+        }),
       ]);
-      return { stores, wallets, purchases, transactions, shipments, logs };
+      return { stores, wallets, purchases, transactions, shipments, logs, storeStats, daily };
     },
   });
 
@@ -106,7 +146,7 @@ export function buildSeries(d: AdminData, days: number): DayPoint[] {
     map.set(key, { day: key, label: key.slice(8, 10) + "/" + key.slice(5, 7), revenue: 0, shipments: 0, errors: 0 });
   }
   for (const p of d.purchases) if (p.status === "paid") { const pt = map.get(dayKey(p.created_at)); if (pt) pt.revenue += p.amount_cents / 100; }
-  for (const s of d.shipments) { const pt = map.get(dayKey(s.created_at)); if (pt) pt.shipments += 1; }
+  for (const s of d.daily) { const pt = map.get(s.day); if (pt) pt.shipments += s.credit_orders + s.external_orders; }
   for (const l of d.logs) if (l.status === "error") { const pt = map.get(dayKey(l.created_at)); if (pt) pt.errors += 1; }
   return [...map.values()];
 }

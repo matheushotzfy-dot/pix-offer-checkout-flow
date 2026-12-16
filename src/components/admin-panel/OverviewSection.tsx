@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Coins, CreditCard, Landmark, PackageCheck, Store, TrendingUp, Wallet, Webhook } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatBRL, formatDateTime, formatInt, type AdminData } from "@/lib/adminData";
+import { dayKey, formatBRL, formatDateTime, formatInt, type AdminData } from "@/lib/adminData";
 import { PERIODS, inRange, periodRange, revenueSeries, type Period } from "@/lib/adminPeriod";
 import { Empty, KpiCard, Panel } from "./KpiCard";
 
@@ -31,7 +31,9 @@ export const OverviewSection = ({ data }: { data: AdminData }) => {
       creditsSold: paid.reduce((s, p) => s + p.credits, 0),
       consumed: within(data.transactions).filter((t) => t.kind === "consume").reduce((s, t) => s + Math.abs(t.amount), 0),
       newStores: within(data.stores).length,
-      shipments: within(data.shipments).length,
+      // Contagem por dia vinda do servidor (o painel não baixa todos os rastreios).
+      ...data.daily.filter((d) => d.day >= dayKey(new Date(r.from).toISOString()) && d.day <= dayKey(new Date(r.to - 1).toISOString()))
+        .reduce((acc, d) => ({ shipments: acc.shipments + d.credit_orders + d.external_orders, external: acc.external + d.external_orders }), { shipments: 0, external: 0 }),
       requests: within(data.logs).length,
       sales: purchases.filter((p) => p.status === "paid" || p.status === "pending"),
       series: revenueSeries(paid, period),
@@ -40,8 +42,7 @@ export const OverviewSection = ({ data }: { data: AdminData }) => {
   const storeName = useMemo(() => new Map(data.stores.map((s) => [s.id, s.name])), [data.stores]);
   const balance = data.wallets.reduce((s, w) => s + w.balance, 0);
   const topStores = useMemo(() => {
-    const count = new Map<string, number>();
-    data.shipments.forEach((s) => count.set(s.store_id, (count.get(s.store_id) ?? 0) + 1));
+    const count = new Map(data.storeStats.map((s) => [s.store_id, s.total]));
     return data.stores.map((s) => ({ ...s, total: count.get(s.id) ?? 0 })).sort((a, b) => b.total - a.total).slice(0, 6);
   }, [data]);
   const maxTop = Math.max(1, ...topStores.map((s) => s.total));
@@ -66,7 +67,7 @@ export const OverviewSection = ({ data }: { data: AdminData }) => {
         <KpiCard label="Créditos vendidos" value={formatInt(v.creditsSold)} hint={`${formatInt(v.consumed)} consumidos`} Icon={Coins} tone="warn" />
         <KpiCard label="Saldo em carteiras" value={formatInt(balance)} hint="créditos não usados, hoje" Icon={Wallet} tone="accent" />
         <KpiCard label="Contas" value={formatInt(data.stores.length)} hint={`${formatInt(v.newStores)} nova(s) no período`} Icon={Store} />
-        <KpiCard label="Rastreios criados" value={formatInt(v.shipments)} Icon={PackageCheck} tone="accent" />
+        <KpiCard label="Rastreios criados" value={formatInt(v.shipments)} hint={`${formatInt(v.shipments - v.external)} por crédito · ${formatInt(v.external)} sem crédito`} Icon={PackageCheck} tone="accent" />
         <KpiCard label="Requisições" value={formatInt(v.requests)} Icon={Webhook} />
         <KpiCard label="Receita total" value={formatBRL(v.totalRevenue)} hint="tudo o que já foi comprado" Icon={Landmark} />
       </div>

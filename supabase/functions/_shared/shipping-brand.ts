@@ -12,9 +12,17 @@ declare const Deno: { env: { get(name: string): string | undefined } };
  * publicado (ex.: https://minhaloja.com.br); enquanto não existir, usamos o
  * endereço do projeto. Sem barra no final.
  */
-export const SITE_URL = (Deno.env.get("PUBLIC_SITE_URL") || "https://id-preview--01134d11-b9a3-4fe4-b17d-7c9e70b1ca9b.lovable.app")
-  .trim()
-  .replace(/\/+$/, "");
+const PROJECT_FALLBACK_URL = "https://id-preview--7fe42ec0-c721-448f-bb1f-45a008106ccf.lovable.app";
+/** Só aceita o endereço configurado quando é um https válido; um valor vazio ou de exemplo cai no endereço do projeto. */
+export function resolveSiteUrl(configured: string | undefined | null): string {
+  const value = (configured ?? "").trim().replace(/\/+$/, "");
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" && url.hostname.includes(".")) return value;
+  } catch { /* valor inválido: usa o endereço do projeto */ }
+  return PROJECT_FALLBACK_URL;
+}
+export const SITE_URL = resolveSiteUrl(Deno.env.get("PUBLIC_SITE_URL"));
 
 /** Imagens hospedadas em /public/email/*.jpg — JPG por compatibilidade com Outlook/Gmail. */
 export const OFFER_IMAGES: Record<string, string> = {
@@ -96,16 +104,23 @@ export function brushEmailImage(order: unknown): string {
   return `${SITE_URL}/email/escova-${n}.jpg`;
 }
 
-export interface SellerEmailItem { name: string; image_url: string; quantity: number }
+export interface SellerEmailItem {
+  name: string; image_url: string; quantity: number;
+  /** Preço de uma unidade, em centavos, quando a loja informou. */
+  amount_cents: number | null;
+  description: string | null;
+}
 /** Produtos enviados pelo vendedor (pedidos da plataforma de rastreio); vazio em pedidos antigos. */
 export function sellerItems(order: unknown): SellerEmailItem[] {
   const raw = (order as { items?: unknown } | null)?.items;
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((item) => {
-    const i = item as { name?: unknown; image_url?: unknown; quantity?: unknown } | null;
+    const i = item as { name?: unknown; image_url?: unknown; quantity?: unknown; amount_cents?: unknown; description?: unknown } | null;
     if (!i || typeof i.name !== "string" || !i.name.trim()) return [];
     const quantity = Number(i.quantity);
-    return [{ name: i.name.trim(), image_url: typeof i.image_url === "string" && /^https:\/\//i.test(i.image_url) ? i.image_url : "", quantity: Number.isInteger(quantity) && quantity > 0 ? quantity : 1 }];
+    return [{ name: i.name.trim(), image_url: typeof i.image_url === "string" && /^https:\/\//i.test(i.image_url) ? i.image_url : "", quantity: Number.isInteger(quantity) && quantity > 0 ? quantity : 1,
+      amount_cents: typeof i.amount_cents === "number" && Number.isSafeInteger(i.amount_cents) && i.amount_cents >= 0 ? i.amount_cents : null,
+      description: typeof i.description === "string" && i.description.trim() ? i.description.trim().slice(0, 500) : null }];
   });
 }
 
@@ -121,7 +136,7 @@ export function offerTitleWithColors(order: Record<string, unknown>): string {
 /** Itens da remessa em texto (usado nos e-mails) — junta kit + extras comprados. */
 export function shipmentItems(order: Record<string, unknown>): string[] {
   const seller = sellerItems(order);
-  if (seller.length) return seller.map((i) => `${i.quantity}× ${i.name}`);
+  if (seller.length) return seller.map((i) => `${i.quantity}× ${i.name}${i.amount_cents !== null ? ` — R$ ${(i.amount_cents / 100).toFixed(2).replace(".", ",")} cada` : ""}`);
   const items = [offerTitleWithColors(order)];
   if ((order as { upsell_bottle?: boolean }).upsell_bottle) items.push(UPSELL_BOTTLE_LABEL);
   if ((order as { upsell_clarinha?: boolean }).upsell_clarinha) items.push(UPSELL_CLARINHA_LABEL);

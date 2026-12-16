@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { formatBRL, formatDateTime, formatInt, type AdminData } from "@/lib/adminData";
+import { RECENT_SHIPMENTS, formatBRL, formatDateTime, formatInt, useAdminOrderSearch, type AdminData } from "@/lib/adminData";
 import { Empty, Panel, StatusPill } from "./KpiCard";
 import { ConfirmPurchaseButton } from "./ConfirmPurchaseButton";
 import { DeliveryConfirmation } from "@/components/admin/DeliveryConfirmation";
@@ -63,13 +63,19 @@ export const ShipmentsSection = ({ data }: { data: AdminData }) => {
   const name = useStoreName(data);
   const [q, setQ] = useState("");
   const term = q.trim().toLowerCase();
-  const rows = data.shipments.filter((s) => !term || s.tracking_code.toLowerCase().includes(term) || s.customer_name.toLowerCase().includes(term) || s.product_name.toLowerCase().includes(term)).slice(0, PAGE * 4);
+  // Com 3 ou mais caracteres a busca roda no servidor e alcança qualquer pedido, mesmo antigo.
+  const search = useAdminOrderSearch(term);
+  const searching = term.length >= 3;
+  const rows = searching ? (search.data ?? [])
+    : data.shipments.filter((s) => !term || s.tracking_code.toLowerCase().includes(term) || s.customer_name.toLowerCase().includes(term) || s.product_name.toLowerCase().includes(term)).slice(0, PAGE * 4);
   return (
-    <Panel title="Rastreios" action={
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Código, cliente ou produto"
+    <Panel title={`Rastreios (${formatInt(data.storeStats.reduce((a, s) => a + s.total, 0))} no total · lista com os ${formatInt(RECENT_SHIPMENTS)} mais recentes)`} action={
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Código, cliente, pedido ou CPF"
         className="h-8 w-56 rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
     }>
-      {rows.length === 0 ? <Empty text="Nenhum rastreio encontrado." /> : (
+      {searching && search.isError ? <p className="text-sm text-destructive">Não foi possível buscar. Tente de novo.</p>
+        : searching && search.isPending ? <div className="h-24 animate-pulse rounded-xl bg-muted" />
+        : rows.length === 0 ? <Empty text="Nenhum rastreio encontrado." /> : (
         <Table head={["Data", "Código", "Conta", "Produto", "Cliente", "Destino", "Valor", "Status", "Entrega"]}>
           {rows.map((s) => (
             <tr key={s.id} className="hover:bg-muted/40">

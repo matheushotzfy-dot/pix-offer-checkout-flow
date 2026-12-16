@@ -10,7 +10,7 @@ export function validRefundQuery(query: string): boolean {
 export function validRefundInput(input: { type: string; reason: string; details: string; accepted: boolean }): boolean {
   return ["cancelamento", "reembolso"].includes(input.type) && REFUND_REASONS.some(r => r === input.reason) && input.details.trim().length >= 10 && input.details.trim().length <= 2000 && input.accepted === true;
 }
-export interface RefundItem { kind: string; offer_id: string; title: string; quantity: number; colors: string; image_url?: string }
+export interface RefundItem { kind: string; offer_id: string; title: string; quantity: number; colors: string; image_url?: string; unit_amount_cents?: number | null; description?: string | null }
 export interface RefundOrderSource extends UmbrellaBumpOrder {
   postsell_kit?: boolean; postsell_spray?: boolean; upsell_clarinha?: boolean; upsell_spray?: boolean; brush_units?: number;
   /** Produtos enviados pelo vendedor (plataforma de rastreio). */
@@ -20,10 +20,12 @@ export interface RefundOrderSource extends UmbrellaBumpOrder {
 export function refundItems(order: RefundOrderSource): RefundItem[] {
   if (Array.isArray(order.items) && order.items.length) {
     return order.items.flatMap((raw) => {
-      const item = raw as { name?: unknown; quantity?: unknown; image_url?: unknown } | null;
+      const item = raw as { name?: unknown; quantity?: unknown; image_url?: unknown; amount_cents?: unknown; description?: unknown } | null;
       if (!item || typeof item.name !== "string" || !item.name.trim()) return [];
       const quantity = Number(item.quantity);
-      return [{ kind: "seller", offer_id: "seller", title: item.name.trim(), quantity: Number.isInteger(quantity) && quantity > 0 ? quantity : 1, colors: "", image_url: typeof item.image_url === "string" && /^https:\/\//i.test(item.image_url) ? item.image_url : undefined }];
+      return [{ kind: "seller", offer_id: "seller", title: item.name.trim(), quantity: Number.isInteger(quantity) && quantity > 0 ? quantity : 1, colors: "", image_url: typeof item.image_url === "string" && /^https:\/\//i.test(item.image_url) ? item.image_url : undefined,
+        unit_amount_cents: typeof item.amount_cents === "number" && Number.isSafeInteger(item.amount_cents) && item.amount_cents >= 0 ? item.amount_cents : null,
+        description: typeof item.description === "string" && item.description.trim() ? item.description.trim().slice(0, 500) : null }];
     });
   }
   if (order.postsell_kit || order.offer_type === "kit") return [{ kind: "kit_ritual", offer_id: "kit", title: "Kit Casa Seca", quantity: 1, colors: "" }];

@@ -31,6 +31,9 @@ interface ShipmentItem {
   amount_cents: number | null;
   /** Foto enviada pela loja (pedidos de vendedores). */
   image_url?: string;
+  /** Preço de uma unidade e descrição, quando a loja informou. */
+  unit_amount_cents?: number | null;
+  description?: string | null;
 }
 
 interface TrackData {
@@ -240,6 +243,8 @@ const Rastreio = () => {
     return list;
   }, [data, baseQuantity]);
 
+  // Fotos que não carregaram dão lugar a um ícone neutro de pacote.
+  const [brokenImages, setBrokenImages] = useState<Set<string>>(() => new Set());
   const imageForItem = (item: ShipmentItem): string => {
     // Pedido de vendedor: a foto é a que a loja enviou (somente https).
     if (item.image_url && /^https:\/\//i.test(item.image_url)) return item.image_url;
@@ -387,20 +392,27 @@ const Rastreio = () => {
                     {shipmentItems.map((item, i) => (
                       <li key={`${item.kind}-${i}`} className="flex items-center gap-3">
                         <div className="h-14 w-14 rounded-xl bg-honey-soft border border-ink/10 flex items-center justify-center overflow-hidden shrink-0">
-                          <img
-                            loading="lazy"
-                            decoding="async"
-                            src={imageForItem(item)}
-                            alt={item.title}
-                            className="h-full w-full object-contain p-1"
-                          />
+                          {brokenImages.has(imageForItem(item)) ? (
+                            <Package className="h-6 w-6 text-stone" aria-label="Foto indisponível" />
+                          ) : (
+                            <img
+                              loading="lazy"
+                              decoding="async"
+                              src={imageForItem(item)}
+                              alt={item.title}
+                              onError={() => setBrokenImages((prev) => new Set(prev).add(imageForItem(item)))}
+                              className="h-full w-full object-contain p-1"
+                            />
+                          )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="font-display font-bold text-sm leading-tight text-ink">{item.title}</p>
                           <p className="text-xs text-stone mt-0.5">
                             {item.quantity}× unidade{item.quantity > 1 ? "s" : ""}
                             {typeof item.amount_cents === "number" ? ` · ${formatBRL(item.amount_cents)}` : ""}
+                            {typeof item.unit_amount_cents === "number" ? ` · ${formatBRL(item.unit_amount_cents)} cada` : ""}
                           </p>
+                          {item.description && <p className="text-xs text-stone mt-0.5 leading-snug break-words">{item.description}</p>}
                         </div>
                       </li>
                     ))}

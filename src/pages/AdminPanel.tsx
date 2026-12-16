@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { LifeBuoy, ArrowLeftRight, CreditCard, LayoutDashboard, Loader2, LogOut, Package, RefreshCw, ShieldAlert, Store, Truck, Webhook } from "lucide-react";
+import { LifeBuoy, ArrowLeftRight, CreditCard, LayoutDashboard, Loader2, LogOut, Package, RefreshCw, ShieldAlert, Store, ToggleRight, Truck, Webhook } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PlatformShell } from "@/components/platform/PlatformShell";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { OverviewSection } from "@/components/admin-panel/OverviewSection";
 import { SupportSection } from "@/components/admin-panel/SupportSection";
 import { useTickets } from "@/components/support/useTickets";
 import RefundsTab from "@/components/admin/RefundsTab";
+import { BillingSection } from "@/components/admin-panel/BillingSection";
 import { StoresSection } from "@/components/admin-panel/StoresSection";
 import { LedgerSection, LogsSection, PurchasesSection, ShipmentsSection } from "@/components/admin-panel/ListSections";
 
@@ -19,6 +20,7 @@ const NAV = [
   { key: "stores", label: "Contas", Icon: Store },
   { key: "sales", label: "Vendas", Icon: CreditCard },
   { key: "ledger", label: "Créditos", Icon: ArrowLeftRight },
+  { key: "billing", label: "Cobrança", Icon: ToggleRight },
   { key: "shipments", label: "Rastreios", Icon: Truck },
   { key: "refunds", label: "Reembolsos", Icon: Package },
   { key: "logs", label: "Webhooks", Icon: Webhook },
@@ -118,6 +120,7 @@ const AdminPanel = () => {
             : tab === "stores" ? <StoresSection data={d} />
             : tab === "sales" ? <PurchasesSection data={d} />
             : tab === "ledger" ? <LedgerSection data={d} />
+            : tab === "billing" ? <BillingSection data={d} />
             : tab === "shipments" ? <ShipmentsSection data={d} />
             : tab === "refunds" ? <RefundsTab />
             : tab === "support" ? <SupportSection data={d} userId={gate.userId} />

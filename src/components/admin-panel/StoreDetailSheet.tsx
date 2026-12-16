@@ -27,6 +27,7 @@ export const StoreDetailSheet = ({ data, store, onClose, onAdjust }: Props) => {
     },
   });
   const s = store ? storeSummary(data, store.id) : null;
+  const st = store ? data.storeStats.find((x) => x.store_id === store.id) : undefined;
 
   return (
     <Sheet open={!!store} onOpenChange={(o) => !o && onClose()}>
@@ -53,6 +54,12 @@ export const StoreDetailSheet = ({ data, store, onClose, onAdjust }: Props) => {
             <Stat label="Devolvidos" value={formatInt(s.creditsRefunded)} />
             <Stat label="Ajustes do admin" value={`${s.manualAdjust > 0 ? "+" : ""}${formatInt(s.manualAdjust)}`} />
             <Stat label="Rastreios" value={formatInt(s.shipments)} />
+            <Stat label="Hoje" value={formatInt(st?.today ?? 0)} />
+            <Stat label="7 dias" value={formatInt(st?.last_7_days ?? 0)} />
+            <Stat label="30 dias" value={formatInt(st?.last_30_days ?? 0)} />
+            <Stat label="Entregues" value={formatInt(st?.delivered ?? 0)} />
+            <Stat label="Cancelados" value={formatInt(st?.cancelled ?? 0)} />
+            <Stat label="Sem crédito" value={formatInt(st?.external_orders ?? 0)} />
             <Stat label="Sucesso" value={s.successRate === null ? "—" : `${s.successRate}%`} />
             <Stat label="Último pedido" value={s.lastShipmentAt ? formatDateTime(s.lastShipmentAt) : "—"} />
           </div>

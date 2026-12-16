@@ -7,9 +7,11 @@ import { TRACKING_ORIGIN } from "@/lib/serviceUrls";
 import { DocsNavigation } from "@/components/docs/DocsNavigation";
 import { Code, CopyButton, LiveTest, Section } from "@/components/docs/DocsWidgets";
 import { ENDPOINT, ERRORS, FIELDS, PAYLOAD, SNIPPETS } from "@/components/docs/docsData";
+import { useCreditMode } from "@/hooks/useCreditMode";
 import { BrandMark, BrandName } from "@/components/brand/BrandLogo";
 
 export default function Docs() {
+  const { enabled: credit } = useCreditMode();
   const [lang, setLang] = useState("Só o link");
   useEffect(() => {
     document.title = "Documentação da API — conX API | ConX Brasil";
@@ -31,11 +33,11 @@ export default function Docs() {
         <main className="min-w-0 px-5 pb-12 pt-8 sm:px-8 lg:px-10">
           <div id="introducao" className="docs-introduction scroll-mt-24 border-b border-border pb-6">
             <h1 className="font-pro text-2xl font-medium leading-tight sm:text-3xl">Documentação da API</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Envie os dados do pedido em JSON para criar um rastreio e receber o código e o link do cliente. Cada criação bem-sucedida consome 1 crédito; repetir o mesmo pedido com a mesma referência não consome outro.</p>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Envie os dados do pedido em JSON para criar um rastreio e receber o código e o link do cliente. {credit ? "Cada criação bem-sucedida consome 1 crédito; repetir o mesmo pedido com a mesma referência não consome outro." : "Repetir o mesmo pedido com a mesma referência devolve o mesmo rastreio, sem duplicar."}</p>
           </div>
           <Section id="inicio" title="Início rápido">
             <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
-              <li>Crie sua conta na plataforma e compre créditos (1 rastreio criado = 1 crédito).</li>
+              <li>{credit ? "Crie sua conta na plataforma e compre créditos (1 rastreio criado = 1 crédito)." : "Crie sua conta na plataforma."}</li>
               <li>Em <strong className="text-foreground">Painel → Webhook</strong>, copie o seu link completo (ele já termina com <code className="font-mono text-xs text-foreground">?key=…</code>).</li>
               <li>No servidor do seu site de vendas, logo após a confirmação do pagamento, envie o pedido para esse link com método <strong className="text-foreground">POST</strong> e formato <strong className="text-foreground">JSON</strong>.</li>
               <li>Configure o envio para os campos com os <strong className="text-foreground">nomes exatos</strong> da tabela abaixo. Campos com outros nomes são recusados com erro 400 informando qual falta.</li>
@@ -94,21 +96,22 @@ export default function Docs() {
           <Section id="teste" title="Testar agora"><LiveTest /></Section>
 
           <Section id="respostas" title="Respostas">
-            <Code title="201 — Criado" code={`{\n  "ok": true,\n  "tracking_code": "A7KQ2M9X",\n  "tracking_url": "${TRACKING_ORIGIN}/rastreio/A7KQ2M9X",\n  "shipment_id": "7f3a…",\n  "credits_remaining": 49,\n  "replayed": false,\n}`} />
+            <Code title="201 — Criado" code={`{\n  "ok": true,\n  "tracking_code": "A7KQ2M9X",\n  "tracking_url": "${TRACKING_ORIGIN}/rastreio/A7KQ2M9X",\n  "shipment_id": "7f3a…",\n  "credits_remaining": ${credit ? 49 : "null"},\n  "billing_mode": "${credit ? "credit" : "external"}",\n  "replayed": false\n}`} />
             <ul className="space-y-2 text-sm">
-              {ERRORS.map(([c, d]) => (
+              {ERRORS.filter(([c]) => credit || c !== "402").map(([c, d]) => (
                 <li key={`${c}-${d}`} className="flex gap-3"><span className="w-10 shrink-0 font-mono font-bold text-destructive">{c}</span><span className="text-muted-foreground">{d}</span></li>
               ))}
             </ul>
             <Code title="400 — exemplo" code={`{\n  "error": "Corrija: CPF inválido (CPF inválido); Telefone ausente",\n  "invalid_fields": ["customer_cpf", "customer_phone"]\n}`} />
-            <p className="text-sm text-muted-foreground">Reenvio do mesmo pedido (mesma referência e mesmos dados) retorna <strong className="text-foreground">200</strong> com o mesmo <code className="font-mono text-xs">tracking_code</code>, <code className="font-mono text-xs">"replayed": true</code> e nenhum crédito debitado. Sem <code className="font-mono text-xs">client_reference_id</code>, o mesmo conteúdo reenviado em até 10 minutos também é tratado como reenvio. Todas as respostas são JSON; erros sempre trazem o campo <code className="font-mono text-xs">error</code> em português.</p>
+            <p className="text-sm text-muted-foreground">Reenvio do mesmo pedido (mesma referência e mesmos dados) retorna <strong className="text-foreground">200</strong> com o mesmo <code className="font-mono text-xs">tracking_code</code>, <code className="font-mono text-xs">"replayed": true</code>{credit ? " e nenhum crédito debitado." : "."} Sem <code className="font-mono text-xs">client_reference_id</code>, o mesmo conteúdo reenviado em até 10 minutos também é tratado como reenvio. Todas as respostas são JSON; erros sempre trazem o campo <code className="font-mono text-xs">error</code> em português.</p>
           </Section>
 
           <Section id="limites" title="Limites e segurança">
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>Corpo de até 20 KB por pedido.</li>
               <li>Cada rastreio pertence só à sua loja; nenhuma outra conta vê seus pedidos.</li>
-              <li>O crédito só é debitado quando o rastreio é criado com sucesso.</li>
+              {credit && <li>O crédito só é debitado quando o rastreio é criado com sucesso.</li>}
+              <li>O CEP precisa pertencer ao estado informado em <code className="font-mono text-xs">address_state</code>; caso contrário o pedido é recusado com erro 400.</li>
               <li>O cliente acompanha pelo <code className="font-mono text-xs">tracking_url</code> ou pelo CPF na página pública, que mostra só o primeiro nome e o CPF mascarado.</li>
             </ul>
           </Section>
@@ -122,8 +125,9 @@ export default function Docs() {
                 "address_state com a sigla de 2 letras (SP, RJ…).",
                 "product_image_url pública, abrindo direto no navegador sem login.",
                 "client_reference_id com o número do pedido, para reenvios nunca duplicarem nem cobrarem duas vezes.",
-                "Envie o webhook só quando o pagamento estiver aprovado — cada rastreio criado consome 1 crédito.",
-                "Saldo de créditos disponível; com saldo zero a resposta é 402 e nenhum rastreio é criado.",
+                credit ? "Envie o webhook só quando o pagamento estiver aprovado — cada rastreio criado consome 1 crédito." : "Envie o webhook só quando o pagamento estiver aprovado.",
+                ...(credit ? ["Saldo de créditos disponível; com saldo zero a resposta é 402 e nenhum rastreio é criado."] : []),
+                "CEP do mesmo estado informado em address_state.",
                 "Pedido de teste enviado pelo painel com resultado de sucesso em Últimas requisições.",
               ].map((item) => <li key={item} className="flex gap-2"><span className="text-primary">✓</span><span>{item}</span></li>)}
             </ul>

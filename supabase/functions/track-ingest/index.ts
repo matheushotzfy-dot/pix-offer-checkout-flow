@@ -1,6 +1,7 @@
 // Recebimento de pedidos dos vendedores (plataforma de rastreio).
 // O vendedor envia POST com X-Api-Key (ou ?key=). Validamos tudo e, numa única
-// operação no banco, debitamos 1 crédito, gravamos o pedido e o extrato.
+// operação no banco, debitamos 1 crédito (quando o modo créditos está ligado),
+// gravamos o pedido e o extrato.
 // O pedido entra no mesmo rastreio usado pelos transportadores.
 import { createClient } from "npm:@supabase/supabase-js@2.104.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
@@ -64,7 +65,7 @@ Deno.serve(async (req) => {
     await log("error", body, "falha ao criar o rastreio");
     return json({ error: "Falha ao criar o rastreio. Tente novamente." }, 500);
   }
-  const r = result as { error?: string; id?: string; balance?: number; replayed?: boolean };
+  const r = result as { error?: string; id?: string; balance?: number; replayed?: boolean; billing_mode?: string };
   if (r?.error === "reference_conflict") {
     await log("error", body, "Número do pedido já usado com dados diferentes");
     return json({ error: "Referência já utilizada com dados diferentes." }, 409);
@@ -81,7 +82,9 @@ Deno.serve(async (req) => {
     tracking_code: code,
     tracking_url: `${SITE_URL}/rastreio/${code}`,
     shipment_id: r.id,
-    credits_remaining: r.balance,
+    // Com o modo créditos desligado nada é debitado e o saldo não se aplica.
+    credits_remaining: r.billing_mode === "external" ? null : r.balance,
+    billing_mode: r.billing_mode === "external" ? "external" : "credit",
     replayed: Boolean(r.replayed),
   }, r.replayed ? 200 : 201);
 });

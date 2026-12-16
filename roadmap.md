@@ -1,16 +1,27 @@
 # Roadmap
 
+## Modo créditos, dados do rastreio e blindagem (16/12/2026)
+- [x] Rotinas internas fechadas a visitantes e contas comuns — conferido sem login: acesso negado
+- [x] Rotinas antigas da loja que exportavam pedidos (Meta/UTMify) desligadas — respondem 410
+- [x] Modo créditos geral com histórico — conferido: ligado sem saldo recusa (402); desligado cria o pedido sem mexer no saldo; reenvio não duplica
+- [x] CEP x estado, limpeza de textos, valor e descrição por produto no rastreio, e-mails e reembolso — conferido no navegador com pedido de teste; 229 testes
+- [x] Contagem de rastreios por conta calculada no servidor, busca de pedidos no servidor
+- [x] Chave da loja gerada só pelo sistema; vendedor altera só o nome
+- [ ] Reativar a confirmação de e-mail no cadastro — após ligar o envio de e-mails
+- [ ] Fila de e-mails interna ainda aponta para o projeto de origem da cópia — inofensiva hoje (os e-mails saem pela Twilio); corrigir ao ligar os e-mails
+
 ## Plataforma de rastreio para vendedores (16/12/2026)
 - [x] Base: lojas, chaves, créditos, extrato, compras, registro de chamadas, suporte; pedidos ligados à loja
 - [x] Recebimento de pedidos dos vendedores — conferido com loja fictícia: criação, reenvio sem nova cobrança, dados diferentes recusados, chave inválida, sem saldo; 222 testes aprovados
 - [x] Rastreio e reembolso mostram nome, foto e quantidade enviados pela loja — conferido no navegador
 - [x] Página de vendas, cadastro, painel da loja, documentação e painel administrativo trazidos do PAINEL RASTREIO
 - [x] Loja de guarda-chuva fora do ar; criação de pedidos antiga fechada
-- [ ] Conferir painel da loja e painel administrativo com uma conta real — aguarda o dono criar a conta e informar o e-mail do administrador
+- [x] Conta admin@admin.com criada e com acesso de administrador
+- [ ] Conferir as telas do painel administrativo e do painel da loja logado — aguarda o dono abrir e avisar (não tenho a senha)
 - [ ] Compra de créditos por PIX — aguarda as credenciais VeoPag desta cópia
 - [ ] E-mails de rastreio aos clientes dos vendedores — aguarda ligar o Twilio Email
 - [ ] Rotinas automáticas (avisos de etapa, tentativas de entrega, reembolso por ausência) — não existem nesta cópia; criar após Twilio e ALERTS_CRON_TOKEN
-- [ ] PUBLIC_SITE_URL com o endereço desta cópia, para os links de rastreio — aguarda o dono
+- [ ] PUBLIC_SITE_URL com o endereço definitivo — hoje guarda um valor de exemplo; os links usam o endereço de pré-visualização até o dono publicar e informar o domínio
 - [ ] Publicar o site
 
 

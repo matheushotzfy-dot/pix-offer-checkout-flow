@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useCreditMode } from "@/hooks/useCreditMode";
 import { Check, Copy, Loader2, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ export function Section({ id, title, children }: { id: string; title: string; ch
 }
 
 export function LiveTest() {
+  const { enabled: credit } = useCreditMode();
   const [key, setKey] = useState("");
   const [body, setBody] = useState(PAYLOAD);
   const [loading, setLoading] = useState(false);
@@ -61,7 +63,7 @@ export function LiveTest() {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">Envia uma requisição real. Se der certo, <strong className="text-foreground">consome 1 crédito</strong> e cria um rastreio de verdade. Substitua foto e destinatário; endereços .invalid não recebem e-mails. Mantenha a mesma client_reference_id ao repetir o mesmo pedido.</p>
+      <p className="text-sm text-muted-foreground">Envia uma requisição real. Se der certo, cria um rastreio de verdade{credit ? <> e <strong className="text-foreground">consome 1 crédito</strong></> : null}. Substitua foto e destinatário; endereços .invalid não recebem e-mails. Mantenha a mesma client_reference_id ao repetir o mesmo pedido.</p>
       <input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Cole seu link completo (Painel → Webhook)" aria-label="Link do webhook"
         className="w-full rounded-lg border border-input bg-background px-4 py-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={14} aria-label="Corpo JSON" spellCheck={false}

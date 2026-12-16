@@ -11,6 +11,11 @@ const corsHeaders = {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Rotina da loja antiga: desligada na plataforma de rastreio. Estava aberta a qualquer chamada
+  // e não pode reenviar dados de clientes dos vendedores a serviços de anúncios.
+  if (!Deno.env.get("STORE_CHECKOUT_OPEN")) {
+    return new Response(JSON.stringify({ error: "endpoint disabled" }), { status: 410, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  }
 
   const body = await req.json().catch(() => ({}));
   const amountCents: number = body.amountCents ?? 183000;
