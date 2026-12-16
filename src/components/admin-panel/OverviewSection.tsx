@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertTriangle, PackageCheck, RotateCcw, Truck, Users } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { buildSeries, dayKey, formatDateTime, formatInt, type AdminData } from "@/lib/adminData";
-import { PERIODS, inRange, periodRange, type Period } from "@/lib/adminPeriod";
+import { AlertTriangle, Banknote, PackageCheck, RotateCcw, Route, Truck, Users } from "lucide-react";
+import { buildSeries, formatBRL, formatDateTime, formatInt, rangeSeries, useAdminOverview, type AdminData } from "@/lib/adminData";
+import { PERIODS, formatRange, inRange, parseDateRange, periodDates, rangeDays, rangeMs, type DateRange, type Period } from "@/lib/adminPeriod";
 import { Empty, KpiCard, Panel } from "./KpiCard";
+import { PeriodPicker } from "./PeriodPicker";
 
 const tooltipStyle = {
   background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))",
@@ -12,53 +13,48 @@ const tooltipStyle = {
 };
 
 export const OverviewSection = ({ data }: { data: AdminData }) => {
-  const [period, setPeriod] = useState<Period>("today");
-  const periodLabel = PERIODS.find((p) => p.key === period)!.label.toLowerCase();
+  const [params, setParams] = useSearchParams();
+  // O período fica no endereço da página: datas escolhidas (de/ate) ou um período pronto (p).
+  const customRange = parseDateRange(params.get("de"), params.get("ate"));
+  const period: Period | null = customRange ? null : (PERIODS.find((p) => p.key === params.get("p"))?.key ?? "today");
+  const range: DateRange = customRange ?? periodDates(period!);
+  const periodLabel = period ? PERIODS.find((p) => p.key === period)!.label.toLowerCase() : formatRange(range);
+  const update = (apply: (next: URLSearchParams) => void) => setParams((prev) => { const next = new URLSearchParams(prev); ["p", "de", "ate"].forEach((k) => next.delete(k)); apply(next); return next; }, { replace: true });
 
-  const v = useMemo(() => {
-    const r = periodRange(period);
-    const from = dayKey(new Date(r.from).toISOString()), to = dayKey(new Date(r.to - 1).toISOString());
-    return {
-      // Contagem por dia vinda do servidor (o painel não baixa todos os rastreios).
-      shipments: data.daily.filter((d) => d.day >= from && d.day <= to).reduce((a, d) => a + d.total, 0),
-      newUsers: data.stores.filter((s) => inRange(s.created_at, r)).length,
-      errors: data.logs.filter((l) => l.status === "error" && inRange(l.created_at, r)),
-    };
-  }, [data, period]);
-  const totals = useMemo(() => data.storeStats.reduce((a, s) => ({ total: a.total + s.total, delivered: a.delivered + s.delivered, refunded: a.refunded + s.cancelled }), { total: 0, delivered: 0, refunded: 0 }), [data.storeStats]);
-  const series = useMemo(() => buildSeries(data, 30), [data]);
+  const overview = useAdminOverview(range);
+  const o = overview.data;
+  const show = (value: number | undefined) => (value === undefined ? "…" : formatInt(value));
+
+  const errors = useMemo(() => { const r = rangeMs(range); return data.logs.filter((l) => l.status === "error" && inRange(l.created_at, r)); }, [data.logs, range.from, range.to]);
+  const total = useMemo(() => data.storeStats.reduce((a, s) => a + s.total, 0), [data.storeStats]);
+  // Com 2 dias ou mais o gráfico acompanha o período escolhido; senão mostra os últimos 30 dias.
+  const ranged = rangeDays(range) >= 2 && Boolean(o);
+  const series = useMemo(() => (ranged ? rangeSeries(o!.daily, range.from, range.to) : buildSeries(data, 30)), [ranged, o, data, range.from, range.to]);
   const storeName = useMemo(() => new Map(data.stores.map((s) => [s.id, s.name])), [data.stores]);
-  const topStores = useMemo(() => {
-    const count = new Map(data.storeStats.map((s) => [s.store_id, s.total]));
-    return data.stores.map((s) => ({ id: s.id, name: s.name, total: count.get(s.id) ?? 0 })).sort((a, b) => b.total - a.total).slice(0, 6);
-  }, [data]);
-  const maxTop = Math.max(1, ...topStores.map((s) => s.total));
+  const top = (o?.top ?? []).map((t) => ({ ...t, name: storeName.get(t.store_id) ?? "Usuário removido" }));
+  const maxTop = Math.max(1, ...top.map((s) => s.total));
   const active = data.stores.filter((s) => !s.deleted_at).length;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">Mostrando dados de <strong className="text-foreground">{periodLabel}</strong></p>
-        <div className="flex rounded-lg border border-border bg-card p-0.5" role="group" aria-label="Período">
-          {PERIODS.map((p) => (
-            <button key={p.key} onClick={() => setPeriod(p.key)} aria-pressed={period === p.key}
-              className={cn("rounded-md px-3 py-1.5 text-xs font-bold", period === p.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
-              {p.label}
-            </button>
-          ))}
-        </div>
+        <PeriodPicker period={period} range={range} onPeriod={(p) => update((next) => { if (p !== "today") next.set("p", p); })} onRange={(r) => update((next) => { next.set("de", r.from); next.set("ate", r.to); })} />
+      </div>
+      {overview.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os números do período. Tente atualizar.</p>}
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <KpiCard label="Rastreios no período" value={show(o?.shipments)} hint={`${show(o?.units)} unidades · ${formatInt(total)} desde o início`} Icon={Truck} />
+        <KpiCard label="Valor dos pedidos" value={o ? formatBRL(o.amount_cents) : "…"} hint="soma informada pelas lojas" Icon={Banknote} tone="accent" />
+        <KpiCard label="Em trânsito" value={show(o?.in_transit)} hint="dos rastreios do período" Icon={Route} tone="accent" />
+        <KpiCard label="Entregues" value={show(o?.delivered)} hint="confirmados por vocês" Icon={PackageCheck} />
+        <KpiCard label="Reembolsados" value={show(o?.refunded)} hint="dos rastreios do período" Icon={RotateCcw} tone="warn" />
+        <KpiCard label="Pedidos recusados" value={show(o?.errors)} hint={`de ${show(o?.requests)} requisições`} Icon={AlertTriangle} tone="destructive" />
+        <KpiCard label="Usuários ativos" value={formatInt(active)} hint={`${show(o?.new_users)} novo(s) no período · ${formatInt(data.stores.length - active)} desativado(s)`} Icon={Users} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <KpiCard label="Rastreios no período" value={formatInt(v.shipments)} hint={`${formatInt(totals.total)} desde o início`} Icon={Truck} />
-        <KpiCard label="Usuários ativos" value={formatInt(active)} hint={`${formatInt(v.newUsers)} novo(s) no período · ${formatInt(data.stores.length - active)} desativado(s)`} Icon={Users} tone="accent" />
-        <KpiCard label="Entregues" value={formatInt(totals.delivered)} hint="confirmados por vocês" Icon={PackageCheck} />
-        <KpiCard label="Reembolsados" value={formatInt(totals.refunded)} hint="cancelados ou devolvidos" Icon={RotateCcw} tone="warn" />
-        <KpiCard label="Erros de envio" value={formatInt(v.errors.length)} hint="pedidos recusados no período" Icon={AlertTriangle} tone="destructive" />
-      </div>
-
-      <Panel title="Rastreios criados por dia (30 dias)">
-        <div className="h-64">
+      <Panel title={ranged ? `Rastreios criados por dia (${periodLabel})` : "Rastreios criados por dia (30 dias)"}>
+        <div className="h-56 sm:h-64">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={series} margin={{ left: -10, right: 8 }}>
               <defs>
@@ -78,25 +74,25 @@ export const OverviewSection = ({ data }: { data: AdminData }) => {
       </Panel>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <Panel title={`Pedidos recusados (${v.errors.length})`} className="lg:col-span-3">
-          {v.errors.length === 0 ? <Empty text={`Nenhum pedido recusado em ${periodLabel}.`} /> : (
+        <Panel title="Pedidos recusados mais recentes" className="lg:col-span-3">
+          {errors.length === 0 ? <Empty text={`Nenhum pedido recusado recente em ${periodLabel}.`} /> : (
             <ul className="-my-3 divide-y divide-border">
-              {v.errors.slice(0, 20).map((l) => (
-                <li key={l.id} className="flex items-center justify-between gap-4 py-3 text-sm">
+              {errors.slice(0, 20).map((l) => (
+                <li key={l.id} className="flex items-start justify-between gap-4 py-3 text-sm">
                   <div className="min-w-0"><p className="truncate font-semibold">{(l.store_id && storeName.get(l.store_id)) ?? "Usuário removido"}</p>
-                    <p className="truncate text-xs text-muted-foreground">{l.error_message ?? "Erro"}</p></div>
+                    <p className="break-words text-xs text-muted-foreground">{l.error_message ?? "Erro"}</p></div>
                   <span className="shrink-0 text-xs text-muted-foreground">{formatDateTime(l.created_at)}</span>
                 </li>
               ))}
             </ul>
           )}
         </Panel>
-        <Panel title="Usuários com mais rastreios" className="lg:col-span-2">
-          {topStores.length === 0 ? <Empty text="Nenhum usuário ainda." /> : (
+        <Panel title="Usuários com mais rastreios no período" className="lg:col-span-2">
+          {top.length === 0 ? <Empty text={o ? "Nenhum rastreio no período." : "Carregando…"} /> : (
             <ul className="space-y-4">
-              {topStores.map((s) => (
-                <li key={s.id}>
-                  <div className="flex justify-between text-sm"><span className="truncate font-bold">{s.name}</span><span className="text-muted-foreground">{formatInt(s.total)}</span></div>
+              {top.map((s) => (
+                <li key={s.store_id}>
+                  <div className="flex justify-between gap-3 text-sm"><span className="truncate font-bold">{s.name}</span><span className="text-muted-foreground">{formatInt(s.total)}</span></div>
                   <progress value={s.total} max={maxTop} aria-label={`Rastreios de ${s.name}`} className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary" />
                 </li>
               ))}

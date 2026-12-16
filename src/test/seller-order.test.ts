@@ -178,11 +178,11 @@ describe("painel do administrador: envios e credenciais", () => {
     // Reembolso depois da entrega: conta como reembolsado.
     expect(shipmentStatus({ status: "canceled", delivered_at: "2026-12-16T12:00:00Z" })).toBe("returned");
   });
-  it("a mensagem para o seller leva só a chave, o endereço de envio e a documentação", async () => {
+  it("a mensagem para o seller leva só a chave e a documentação", async () => {
     const { credentialsMessage } = await import("@/components/admin-panel/UserCredentials");
     const text = credentialsMessage("Loja Teste", "abc123", "https://exemplo.test");
     expect(text).toContain("Chave de API: abc123");
-    expect(text).toContain("track-ingest?key=abc123");
+    expect(text).not.toContain("track-ingest");
     expect(text).toContain("https://exemplo.test/docs");
     expect(text).not.toMatch(/crédito|senha de acesso|painel/i);
   });

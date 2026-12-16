@@ -1,31 +1,29 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Loader2, Package, Mail, Lock, Store } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-
 import { Button } from "@/components/ui/button";
 import { BrandMark, BrandName } from "@/components/brand/BrandLogo";
 
-type Mode = "login" | "signup";
+export interface AuthProps { /** Mantido por compatibilidade: só existe a tela de entrar. */ mode?: "login" }
 
-const Auth = ({ mode }: { mode: Mode }) => {
+const input = "h-12 w-full rounded-xl border border-input bg-background pl-10 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring";
+
+/** Tela de entrada da equipe: é a página inicial do site. */
+const Auth = (_props: AuthProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [storeName, setStoreName] = useState("");
+  const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [signupDone, setSignupDone] = useState(false);
 
-  useEffect(() => {
-    document.title = mode === "login" ? "Entrar — conX API" : "Criar conta — conX API";
-  }, [mode]);
+  useEffect(() => { document.title = "Entrar — conX API"; }, []);
 
   /** Só administradores entram; o painel administrativo recusa qualquer outra conta. */
   const goHome = async (userId: string) => {
-    const { data } = await supabase
-      .from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+    const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
     if (!data) {
       await supabase.auth.signOut();
       toast({ title: "Acesso restrito à equipe", description: "Esta conta não é de administrador.", variant: "destructive" });
@@ -34,6 +32,7 @@ const Auth = ({ mode }: { mode: Mode }) => {
     navigate("/paineladmin", { replace: true });
   };
 
+  // Quem já está conectado vai direto ao painel.
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
       if (session) setTimeout(() => void goHome(session.user.id), 0);
@@ -46,151 +45,56 @@ const Auth = ({ mode }: { mode: Mode }) => {
     if (loading) return;
     setLoading(true);
     try {
-      if (mode === "signup") {
-        if (!storeName.trim()) {
-          toast({ title: "Informe o nome da sua loja", variant: "destructive" });
-          return;
-        }
-        const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: { store_name: storeName.trim() },
-          },
-        });
-        if (error) throw error;
-        // Com a confirmação desligada a sessão já vem pronta e o painel abre sozinho.
-        if (!data.session) setSignupDone(true);
-      } else {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (error) throw error;
-        await goHome(data.user.id);
-      }
+      const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) throw error;
+      await goHome(data.user.id);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Erro inesperado";
-      toast({
-        title: mode === "login" ? "Não foi possível entrar" : "Não foi possível cadastrar",
-        description: msg.includes("Invalid login") ? "E-mail ou senha incorretos." : msg,
-        variant: "destructive",
-      });
+      toast({ title: "Não foi possível entrar", description: msg.includes("Invalid login") ? "E-mail ou senha incorretos." : msg, variant: "destructive" });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="theme-pro theme-public platform-shell min-h-screen bg-background flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-6">
-          <Link to="/" className="inline-flex items-center gap-2">
-            <BrandMark className="h-10 w-10" />
-            <BrandName className="text-2xl text-ink" />
-          </Link>
+    <div className="theme-pro platform-shell flex min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-10">
+      <main className="w-full max-w-sm">
+        <div className="mb-7 flex flex-col items-center text-center">
+          <BrandMark className="h-16 w-16" />
+          <BrandName className="mt-3 text-3xl text-foreground" />
+          <p className="mt-1 text-xs text-muted-foreground">Rastreio de pedidos · ConX Brasil Express</p>
         </div>
 
-        <div className="bg-card border border-border rounded-lg p-7 shadow-paper">
-          {mode === "signup" && signupDone ? (
-            <div className="text-center space-y-3 py-4">
-              <Mail className="h-10 w-10 text-primary mx-auto" />
-              <h1 className="font-pro font-black text-xl text-ink">Confirme seu e-mail</h1>
-              <p className="text-sm text-muted-foreground">
-                Enviamos um link de confirmação para <strong className="text-ink">{email}</strong>.
-                Clique nele para ativar sua conta e entrar no painel.
-              </p>
-              <Link
-                to="/login"
-                onClick={() => {
-                  setSignupDone(false);
-                  setPassword("");
-                }}
-                className="inline-block text-sm font-bold text-primary hover:underline"
-              >
-                Voltar para o login
-              </Link>
-            </div>
-          ) : (
-            <>
-              <h1 className="font-pro font-black text-2xl text-ink mb-1">
-                {mode === "login" ? "Entrar no painel" : "Criar sua conta"}
-              </h1>
-              <p className="text-sm text-muted-foreground mb-5">
-                {mode === "login"
-                  ? "Acesse seus rastreios, créditos e webhook."
-                  : "Comece a oferecer rastreio profissional para seus clientes."}
-              </p>
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-paper sm:p-7">
+          <h1 className="font-pro text-xl font-extrabold text-foreground">Entrar no painel</h1>
+          <p className="mb-5 mt-1 text-sm text-muted-foreground">Acesso da equipe.</p>
 
-              <form onSubmit={onSubmit} className="space-y-3">
-                {mode === "signup" && (
-                  <label className="block">
-                    <span className="text-[10px] font-bold uppercase tracking-normal text-stone">Nome da loja</span>
-                    <div className="relative mt-1">
-                      <Store className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone" />
-                      <input
-                        type="text"
-                        required
-                        value={storeName}
-                        onChange={(e) => setStoreName(e.target.value)}
-                        placeholder="Minha Loja"
-                        className="w-full h-12 rounded-md border border-ink/15 bg-surface-warm pl-10 pr-4 text-sm font-medium text-ink placeholder:text-stone/60 focus:outline-none focus:ring-2 focus:ring-primary/40"
-                      />
-                    </div>
-                  </label>
-                )}
-                <label className="block">
-                  <span className="text-[10px] font-bold uppercase tracking-normal text-stone">E-mail</span>
-                  <div className="relative mt-1">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="voce@email.com"
-                      className="w-full h-12 rounded-md border border-ink/15 bg-surface-warm pl-10 pr-4 text-sm font-medium text-ink placeholder:text-stone/60 focus:outline-none focus:ring-2 focus:ring-primary/40"
-                    />
-                  </div>
-                </label>
-                <label className="block">
-                  <span className="text-[10px] font-bold uppercase tracking-normal text-stone">Senha</span>
-                  <div className="relative mt-1">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone" />
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="mínimo 6 caracteres"
-                      className="w-full h-12 rounded-md border border-ink/15 bg-surface-warm pl-10 pr-4 text-sm font-medium text-ink placeholder:text-stone/60 focus:outline-none focus:ring-2 focus:ring-primary/40"
-                    />
-                  </div>
-                </label>
-
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full h-12 rounded-md bg-primary text-primary-foreground font-pro font-bold  flex items-center justify-center gap-2 disabled:opacity-60"
-                >
-                  {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {mode === "login" ? "Entrar" : "Criar conta"}
-                </Button>
-              </form>
-
-              <p className="text-xs text-muted-foreground text-center mt-4">
-                {mode === "login" ? (
-                  <>Acesso restrito à equipe da plataforma.</>
-                ) : (
-                  <>Já tem conta? <Link to="/login" className="font-bold text-primary hover:underline">Entrar</Link></>
-                )}
-              </p>
-            </>
-          )}
+          <form onSubmit={onSubmit} className="space-y-4">
+            <label className="block text-xs font-bold text-foreground">E-mail
+              <span className="relative mt-1.5 block">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" className={`${input} pr-3`} />
+              </span>
+            </label>
+            <label className="block text-xs font-bold text-foreground">Senha
+              <span className="relative mt-1.5 block">
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <input type={visible ? "text" : "password"} required minLength={6} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Sua senha" className={`${input} pr-12`} />
+                <button type="button" onClick={() => setVisible((v) => !v)} aria-label={visible ? "Ocultar senha" : "Mostrar senha"} aria-pressed={visible}
+                  className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </span>
+            </label>
+            <Button type="submit" disabled={loading} className="h-12 w-full font-pro font-bold">
+              {loading && <Loader2 className="animate-spin" />}Entrar
+            </Button>
+          </form>
+          <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5" aria-hidden />Acesso restrito à equipe da plataforma.</p>
         </div>
-      </div>
+
+        <Link to="/rastreio" className="mx-auto mt-6 flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline">Rastrear um pedido <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
+      </main>
     </div>
   );
 };

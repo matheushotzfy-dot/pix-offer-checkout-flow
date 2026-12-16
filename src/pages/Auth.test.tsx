@@ -25,15 +25,15 @@ vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 describe("login restrito a administradores", () => {
   it("sends an authenticated administrator to /paineladmin", async () => {
     render(
-      <MemoryRouter initialEntries={["/login"]}>
+      <MemoryRouter initialEntries={["/"]}>
         <Routes>
-          <Route path="/login" element={<Auth mode="login" />} />
+          <Route path="/" element={<Auth />} />
           <Route path="/paineladmin" element={<h1>Admin destination</h1>} />
         </Routes>
       </MemoryRouter>,
     );
     fireEvent.change(screen.getByPlaceholderText("voce@email.com"), { target: { value: "admin@example.com" } });
-    fireEvent.change(screen.getByPlaceholderText("mínimo 6 caracteres"), { target: { value: "test-password" } });
+    fireEvent.change(screen.getByPlaceholderText("Sua senha"), { target: { value: "test-password" } });
     fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
     await screen.findByRole("heading", { name: "Admin destination" });
     expect(signInWithPassword).toHaveBeenCalled();
@@ -42,18 +42,25 @@ describe("login restrito a administradores", () => {
   it("signs a non-administrator out instead of opening a panel", async () => {
     maybeSingle.mockResolvedValueOnce({ data: null, error: null });
     render(
-      <MemoryRouter initialEntries={["/login"]}>
+      <MemoryRouter initialEntries={["/"]}>
         <Routes>
-          <Route path="/login" element={<Auth mode="login" />} />
+          <Route path="/" element={<Auth />} />
           <Route path="/paineladmin" element={<h1>Admin destination</h1>} />
         </Routes>
       </MemoryRouter>,
     );
     fireEvent.change(screen.getByPlaceholderText("voce@email.com"), { target: { value: "seller@example.com" } });
-    fireEvent.change(screen.getByPlaceholderText("mínimo 6 caracteres"), { target: { value: "test-password" } });
+    fireEvent.change(screen.getByPlaceholderText("Sua senha"), { target: { value: "test-password" } });
     fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
     await waitFor(() => expect(signOut).toHaveBeenCalled());
     expect(screen.queryByRole("heading", { name: "Admin destination" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Cadastre-se" })).toBeNull();
+  });
+
+  it("a página inicial é só a entrada da equipe, com o atalho para o rastreio", () => {
+    render(<MemoryRouter initialEntries={["/"]}><Routes><Route path="/" element={<Auth />} /></Routes></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: "Entrar no painel" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Rastrear um pedido/ })).toHaveAttribute("href", "/rastreio");
+    expect(screen.queryByText(/Criar conta|Ver documentação/)).toBeNull();
   });
 });

@@ -30,7 +30,7 @@ export function PlatformShell({ children, active = "overview", accountName, onSi
         <div className="flex min-w-0 items-center gap-3">
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={() => { setCollapsed(false); setMenuOpen(!menuOpen); }}>{menuOpen ? <X /> : <Menu />}</Button>
           <Button variant="ghost" size="icon" className="hidden lg:inline-flex" aria-label={collapsed ? "Expandir menu" : "Recolher menu"} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}</Button>
-          <Link to="/" className="flex items-center gap-2.5"><BrandMark /><BrandName className="text-xl" /></Link>
+          <Link to="/paineladmin" className="flex items-center gap-2.5"><BrandMark /><BrandName className="text-lg sm:text-xl" /></Link>
           {admin && <span className="hidden border-l border-border pl-4 text-xs font-semibold text-muted-foreground sm:block">ADMINISTRADOR</span>}
         </div>
         <div className="flex min-w-0 items-center gap-2 sm:gap-4">
@@ -64,7 +64,7 @@ export function PlatformShell({ children, active = "overview", accountName, onSi
             <a href={DOCS_URL} className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary"><BookOpen className="h-3.5 w-3.5" /> Central de integração</a>
           </div>}
         </aside>
-        <div className="platform-workspace min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-10 lg:py-9">{children}</div>
+        <div className="platform-workspace min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-9">{children}</div>
       </div>
     </div>
   );

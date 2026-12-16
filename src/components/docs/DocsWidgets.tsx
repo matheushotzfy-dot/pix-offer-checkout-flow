@@ -62,7 +62,7 @@ export function LiveTest() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">Envia uma requisição real. Se der certo, cria um rastreio de verdade. Substitua foto e destinatário; endereços .invalid não recebem e-mails. Mantenha a mesma client_reference_id ao repetir o mesmo pedido.</p>
-      <input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Cole a chave de API ou o endereço de envio que você recebeu" aria-label="Chave de API ou endereço de envio"
+      <input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Cole a chave de API que você recebeu" aria-label="Chave de API"
         className="w-full rounded-lg border border-input bg-background px-4 py-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={14} aria-label="Corpo JSON" spellCheck={false}
         className="w-full rounded-lg border border-input bg-background p-4 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />

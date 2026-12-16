@@ -47,7 +47,6 @@ function lazyRetry<P extends object>(
   });
 }
 
-const Landing = lazyRetry(() => import("./pages/Landing.tsx"));
 const Auth = lazyRetry(() => import("./pages/Auth.tsx"));
 const AdminPanel = lazyRetry(() => import("./pages/AdminPanel.tsx"));
 const Docs = lazyRetry(() => import("./pages/Docs.tsx"));
@@ -66,11 +65,12 @@ const RouteFallback = () => <div className="min-h-screen bg-background" aria-bus
 const AppRoutes = () => (
   <Suspense fallback={<RouteFallback />}>
     <Routes>
-      <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Auth mode="login" />} />
+      {/* Sem página de apresentação: o site abre direto na tela de entrar da equipe. */}
+      <Route path="/" element={<Auth />} />
+      <Route path="/login" element={<Navigate to="/" replace />} />
       {/* Sem cadastro público nem painel do seller: as contas são emitidas pelo administrador. */}
-      <Route path="/cadastro" element={<Navigate to="/login" replace />} />
-      <Route path="/app" element={<Navigate to="/login" replace />} />
+      <Route path="/cadastro" element={<Navigate to="/" replace />} />
+      <Route path="/app" element={<Navigate to="/" replace />} />
       <Route path="/paineladmin" element={<AdminPanel />} />
       <Route path="/painel" element={<Navigate to="/paineladmin" replace />} />
       <Route path="/docs" element={<Docs />} />

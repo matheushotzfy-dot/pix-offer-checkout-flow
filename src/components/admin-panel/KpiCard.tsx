@@ -17,14 +17,14 @@ const TONES: Record<NonNullable<KpiCardProps["tone"]>, string> = {
 };
 
 export const KpiCard = ({ label, value, hint, Icon, tone = "primary" }: KpiCardProps) => (
-  <div className="rounded-2xl border border-border bg-card p-5 shadow-paper">
-    <div className="flex items-center justify-between">
+  <div className="rounded-2xl border border-border bg-card p-4 shadow-paper sm:p-5">
+    <div className="flex items-start justify-between gap-2">
       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
       <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl", TONES[tone])}>
         <Icon className="h-4 w-4" />
       </span>
     </div>
-    <p className="mt-3 font-pro text-2xl font-extrabold tracking-tight">{value}</p>
+    <p className="mt-3 break-words font-pro text-xl font-extrabold tracking-tight sm:text-2xl">{value}</p>
     {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
   </div>
 );
@@ -33,11 +33,11 @@ export const Panel = ({ title, action, children, className }: {
   title: string; action?: React.ReactNode; children: React.ReactNode; className?: string;
 }) => (
   <section className={cn("rounded-2xl border border-border bg-card shadow-paper", className)}>
-    <header className="flex items-center justify-between border-b border-border px-5 py-4">
+    <header className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
       <h2 className="font-pro text-sm font-bold">{title}</h2>
       {action}
     </header>
-    <div className="p-5">{children}</div>
+    <div className="p-4 sm:p-5">{children}</div>
   </section>
 );
 

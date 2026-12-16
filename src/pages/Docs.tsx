@@ -36,7 +36,7 @@ export default function Docs() {
           <Section id="inicio" title="Início rápido">
             <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
               <li>Receba da nossa equipe a sua <strong className="text-foreground">chave de API</strong>. Cada conta tem uma única chave; não há cadastro nem painel para criar.</li>
-              <li>Use o endereço de envio que veio junto com a chave (ele já termina com <code className="font-mono text-xs text-foreground">?key=…</code>) ou envie a chave no header <code className="font-mono text-xs text-foreground">X-Api-Key</code>.</li>
+              <li>Envie a chave no header <code className="font-mono text-xs text-foreground">X-Api-Key</code> (ou no fim do endereço, com <code className="font-mono text-xs text-foreground">?key=SUA_CHAVE</code>). O endereço de envio é o mesmo para todas as contas e está nesta página.</li>
               <li>No servidor do seu site de vendas, logo após a confirmação do pagamento, envie o pedido para esse link com método <strong className="text-foreground">POST</strong> e formato <strong className="text-foreground">JSON</strong>.</li>
               <li>Configure o envio para os campos com os <strong className="text-foreground">nomes exatos</strong> da tabela abaixo. Campos com outros nomes são recusados com erro 400 informando qual falta.</li>
               <li>Envie um pedido de teste em <strong className="text-foreground">Testar agora</strong>, nesta página, e confira se a resposta foi 201 com o <code className="font-mono text-xs text-foreground">tracking_url</code>.</li>
@@ -44,7 +44,7 @@ export default function Docs() {
           </Section>
 
           <Section id="auth" title="Autenticação">
-            <p className="text-sm leading-6 text-muted-foreground">A chave de API é emitida pela nossa equipe e identifica a sua conta em todos os envios. Use o endereço de envio completo no servidor do seu site de vendas (nunca no código que roda no navegador). A identificação da loja já está no parâmetro <code className="rounded bg-muted px-1.5 font-mono text-xs text-foreground">?key=</code>; não precisa cadastrar uma chave separada. Para integrações por código, o header X-Api-Key também é aceito. Trate o link como senha e nunca o exponha no navegador do cliente.</p>
+            <p className="text-sm leading-6 text-muted-foreground">A chave de API é emitida pela nossa equipe e identifica a sua conta em todos os envios. Envie-a no header <code className="rounded bg-muted px-1.5 font-mono text-xs text-foreground">X-Api-Key</code>, sempre a partir do servidor do seu site de vendas (nunca no código que roda no navegador). Se o seu sistema só aceita um link, coloque a chave no fim do endereço de envio: <code className="rounded bg-muted px-1.5 font-mono text-xs text-foreground">?key=SUA_CHAVE</code>. Trate a chave como uma senha.</p>
           </Section>
 
           <Section id="endpoint" title="Criar rastreio">
@@ -115,7 +115,7 @@ export default function Docs() {
           <Section id="checklist" title="Checklist antes de ativar">
             <ul className="space-y-2 text-sm text-muted-foreground">
               {[
-                "Endereço de envio completo, incluindo ?key= (ou header X-Api-Key em integrações por código).",
+                "Chave de API no header X-Api-Key (ou ?key= no fim do endereço de envio).",
                 "Método POST e header Content-Type: application/json.",
                 "Nomes dos campos exatamente como na tabela (minúsculas, com _).",
                 "amount_cents em centavos inteiros: R$ 299,90 → 29990 (nunca 299.90).",

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import { credentialsMessage } from "@/components/admin-panel/UserCredentials";
 import type { AdminData, AdminShipment } from "@/lib/adminData";
 
 const { rpc, invoke } = vi.hoisted(() => ({
@@ -14,7 +16,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, functions: {
 import { UsersSection } from "@/components/admin-panel/UsersSection";
 import { OrdersTable } from "@/components/admin-panel/OrdersTable";
 
-const wrap = (ui: React.ReactNode) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
+const wrap = (ui: React.ReactNode) => render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider></MemoryRouter>);
 const store = { id: "s1", name: "Loja Alfa", contact_name: "Ana Souza", contact_email: "ana@alfa.test", phone: "11999998888", api_key: "k1", created_at: "2026-12-16T12:00:00Z", deleted_at: null };
 const data: AdminData = {
   stores: [store, { ...store, id: "s2", name: "Loja Beta", contact_email: "beta@beta.test", deleted_at: "2026-12-16T13:00:00Z" }],
@@ -49,6 +51,13 @@ describe("aba Usuários do painel administrativo", () => {
     expect(rpc).toHaveBeenCalledWith("admin_create_client", { p_name: "Loja Nova", p_contact_name: "João Lima", p_email: "joao@nova.test", p_phone: "11988887777" });
     expect(screen.getByRole("button", { name: "Copiar tudo" })).toBeInTheDocument();
   });
+
+  it("a mensagem para o seller leva só a chave de API e a documentação", () => {
+    const message = credentialsMessage("Loja Nova", "chave-123", "https://exemplo.test");
+    expect(message).toContain("Chave de API: chave-123");
+    expect(message).toContain("Documentação: https://exemplo.test/docs");
+    expect(message).not.toMatch(/track-ingest|Endereço/);
+  });
 });
 
 describe("ações em cada envio", () => {
@@ -64,6 +73,19 @@ describe("ações em cada envio", () => {
     expect(screen.queryByRole("button", { name: "Marcar como entregue" })).toBeNull();
     expect(screen.getAllByRole("button", { name: /Emitir reembolso/ })).toHaveLength(1);
     expect(screen.getByText("Reembolso emitido, a pagar")).toBeInTheDocument();
+  });
+
+  it("cada envio mostra a foto, o nome e a quantidade de cada produto e o código de rastreio", () => {
+    wrap(<OrdersTable rows={[shipment({ quantity: 3, items: [
+      { name: "Tênis Runner Pro", quantity: 2, image_url: "https://loja.test/tenis.jpg" },
+      { name: "Meia Esportiva", quantity: 1, image_url: null },
+    ] })]} />);
+    expect(screen.getByRole("img", { name: "Tênis Runner Pro" })).toHaveAttribute("src", "https://loja.test/tenis.jpg");
+    expect(screen.getByText("Tênis Runner Pro")).toBeInTheDocument();
+    expect(screen.getByText("Meia Esportiva")).toBeInTheDocument();
+    expect(screen.getByText("2×")).toBeInTheDocument();
+    expect(screen.getByText("3 un.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "ABE75D97" })).toHaveAttribute("href", "/rastreio/ABE75D97");
   });
 
   it("emitir reembolso exige motivo e envia o pedido certo", async () => {

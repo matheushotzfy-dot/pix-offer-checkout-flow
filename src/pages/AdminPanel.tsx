@@ -46,7 +46,7 @@ const AdminPanel = () => {
       if (!user) {
         void queryClient.cancelQueries({ queryKey: ["admin-data"] });
         queryClient.removeQueries({ queryKey: ["admin-data"] });
-        navigate("/login", { replace: true }); return;
+        navigate("/", { replace: true }); return;
       }
       const { data: role, error } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
       if (alive && current === generation) setGate(role && !error ? { state: "ok", email: user.email ?? "", userId: user.id } : { state: "denied" });
@@ -70,7 +70,7 @@ const AdminPanel = () => {
           <>
             <ShieldAlert className="h-10 w-10 text-destructive" />
             <p className="font-pro text-lg font-bold">Acesso restrito a administradores</p>
-            <Link to="/" className="text-sm font-bold text-primary hover:underline">Voltar ao início</Link>
+            <Link to="/" className="text-sm font-bold text-primary hover:underline">Voltar para a entrada</Link>
           </>
         )}
       </div>
@@ -83,7 +83,7 @@ const AdminPanel = () => {
   return (
     <PlatformShell admin active={tab} accountName={gate.email} onSignOut={signOut} items={NAV.map((n) => ({key: n.key, title: n.label, to: `/paineladmin?s=${n.key}`, Icon: n.Icon}))}>
       <div className="min-w-0">
-        <header className="flex items-center justify-between border-b border-border pb-5">
+        <header className="flex items-center justify-between gap-3 border-b border-border pb-5">
           <div>
             <h1 className="font-pro text-xl font-extrabold tracking-normal">{current.label}</h1>
             <p className="text-xs text-muted-foreground">
@@ -104,7 +104,7 @@ const AdminPanel = () => {
           {query.isError ? (
             <p className="text-sm text-destructive">Não foi possível carregar os dados. Tente atualizar.</p>
           ) : !d ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
               {Array.from({ length: 8 }, (_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-card" />)}
             </div>
           ) : tab === "overview" ? <OverviewSection data={d} />

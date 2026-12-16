@@ -37,3 +37,33 @@ export function revenueSeries(paid: { created_at: string; amount_cents: number }
   for (const p of paid) if (inRange(p.created_at, r)) pts[Math.floor((Date.parse(p.created_at) - r.from) / step)].revenue += p.amount_cents / 100;
   return pts;
 }
+
+/** Intervalo de dias de calendário (fuso de São Paulo), inclusivo: "YYYY-MM-DD". */
+export interface DateRange { from: string; to: string }
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const dayString = (ms: number) => new Date(ms - SP_OFFSET_MS).toISOString().slice(0, 10);
+
+/** Dias cobertos por um período pronto (hoje, ontem, 7 ou 30 dias). */
+export function periodDates(period: Period, now = Date.now()): DateRange {
+  const r = periodRange(period, now);
+  return { from: dayString(r.from), to: dayString(r.to - 1) };
+}
+
+/** Valida datas vindas do endereço da página; devolve null quando não formam um intervalo. */
+export function parseDateRange(from: string | null, to: string | null): DateRange | null {
+  if (!from || !to || !DAY_RE.test(from) || !DAY_RE.test(to)) return null;
+  if (Number.isNaN(Date.parse(`${from}T00:00:00Z`)) || Number.isNaN(Date.parse(`${to}T00:00:00Z`))) return null;
+  return from <= to ? { from, to } : { from: to, to: from };
+}
+
+/** Quantos dias o intervalo cobre, contando os dois extremos. */
+export const rangeDays = (r: DateRange) => Math.round((Date.parse(`${r.to}T00:00:00Z`) - Date.parse(`${r.from}T00:00:00Z`)) / DAY) + 1;
+
+/** Intervalo [from, to) em ms UTC de um intervalo de dias de São Paulo. */
+export const rangeMs = (r: DateRange) => ({ from: Date.parse(`${r.from}T00:00:00Z`) + SP_OFFSET_MS, to: Date.parse(`${r.to}T00:00:00Z`) + SP_OFFSET_MS + DAY });
+
+/** "16/12" ou "01/12 a 16/12/2026" para mostrar o intervalo escolhido. */
+export function formatRange(r: DateRange): string {
+  const br = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+  return r.from === r.to ? `${br(r.from)}/${r.from.slice(0, 4)}` : `${br(r.from)} a ${br(r.to)}/${r.to.slice(0, 4)}`;
+}

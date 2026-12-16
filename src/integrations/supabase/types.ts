@@ -1382,6 +1382,7 @@ export type Database = {
           tracking_code: string
         }[]
       }
+      admin_client_summary: { Args: { p_store_id: string }; Returns: Json }
       admin_create_client: {
         Args: {
           p_contact_name: string
@@ -1494,6 +1495,7 @@ export type Database = {
         Args: { p_reference?: string; p_request_id: string }
         Returns: boolean
       }
+      admin_overview: { Args: { p_from: string; p_to: string }; Returns: Json }
       admin_refund_counts: {
         Args: Record<PropertyKey, never>
         Returns: {

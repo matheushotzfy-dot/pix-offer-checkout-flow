@@ -267,7 +267,7 @@ const Rastreio = () => {
       <div className="mx-auto max-w-[480px] bg-background min-h-screen relative shadow-paper-lg pb-12">
         {/* Header */}
         <header className="bg-background border-b border-ink/10 px-5 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-1.5 text-sm font-medium text-foreground/80 hover:text-ink transition-colors">
+          <Link to="/rastreio" className="flex items-center gap-1.5 text-sm font-medium text-foreground/80 hover:text-ink transition-colors">
             <ArrowLeft className="h-4 w-4" />
             Início
           </Link>

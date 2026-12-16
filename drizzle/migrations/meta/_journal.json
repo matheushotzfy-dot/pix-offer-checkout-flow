@@ -57,6 +57,13 @@
       "when": 1797458749495,
       "tag": "0007_refund_payment_stages",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797459462215,
+      "tag": "0008_admin_overview_and_client_summary",
+      "breakpoints": true
     }
   ]
 }

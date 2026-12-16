@@ -51,6 +51,6 @@ export function RefundStatus({ request: initial, emailSent, orderId, proof }: Re
       {!done && !failed && paid && <div className="flex items-start gap-2"><Clock className="h-4 w-4 shrink-0 text-primary" /><div><dt className="text-muted-foreground">Prazo para devolução</dt><dd className="mt-1 font-bold">Até {new Date(request.deadline_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</dd></div></div>}
     </dl>
     {!pendingApproval && emailSent !== undefined && <p className="mt-4 text-xs text-muted-foreground">{emailSent ? "Enviamos a confirmação ao e-mail cadastrado na compra." : "Sua solicitação está salva. O aviso por e-mail está pendente; o atendimento pode reenviá-lo."}</p>}
-    <Button asChild variant="outline" className="mt-6"><Link to="/">Voltar para o início</Link></Button>
+    <Button asChild variant="outline" className="mt-6"><Link to="/rastreio">Voltar para o rastreio</Link></Button>
   </section>;
 }

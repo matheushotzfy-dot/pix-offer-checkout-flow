@@ -7,7 +7,11 @@ export interface AdminStore {
   api_key: string; created_at: string; deleted_at: string | null;
 }
 export type ShipmentState = "in_transit" | "delivered" | "returned";
+/** Um produto do envio, como a loja mandou. */
+export interface ShipmentItem { name: string; quantity: number; image_url: string | null }
 export interface AdminShipment {
+  /** Produtos do envio com foto; ausente em listas antigas que só trazem o resumo. */
+  items?: ShipmentItem[];
   id: string; store_id: string; tracking_code: string; external_reference: string | null; product_name: string;
   quantity: number; customer_name: string; address_city: string; address_state: string;
   amount_cents: number | null; status: ShipmentState; created_at: string; delivered_at: string | null;
@@ -49,6 +53,18 @@ export function productSummary(items: unknown): string {
   return items.length > 1 ? `${name} +${items.length - 1}` : name;
 }
 
+/** Produtos do envio com nome, quantidade e foto (só fotos https). */
+export function shipmentItems(items: unknown): ShipmentItem[] {
+  if (!Array.isArray(items)) return [];
+  return items.flatMap((raw): ShipmentItem[] => {
+    const item = raw as { name?: unknown; quantity?: unknown; image_url?: unknown } | null;
+    if (!item || typeof item !== "object") return [];
+    const q = Number(item.quantity);
+    const image = typeof item.image_url === "string" && /^https:\/\//i.test(item.image_url.trim()) ? item.image_url.trim() : null;
+    return [{ name: typeof item.name === "string" && item.name.trim() ? item.name.trim() : "Produto", quantity: Number.isFinite(q) && q > 0 ? q : 1, image_url: image }];
+  });
+}
+
 /** Soma das unidades do pedido, para buscas que não devolvem a quantidade pronta. */
 export function itemsQuantity(items: unknown): number {
   if (!Array.isArray(items)) return 0;
@@ -68,7 +84,7 @@ export function shipmentStatus(row: { status: string; delivered_at: string | nul
 
 const toShipment = (o: OrderRow): AdminShipment => ({
   id: o.id, store_id: o.store_id ?? "", tracking_code: o.id.slice(0, 8).toUpperCase(), external_reference: o.external_reference ?? null,
-  product_name: productSummary(o.items), quantity: o.quantity ?? itemsQuantity(o.items),
+  items: shipmentItems(o.items), product_name: productSummary(o.items), quantity: o.quantity ?? itemsQuantity(o.items),
   customer_name: o.customer_name, address_city: o.address_city, address_state: o.address_state,
   amount_cents: o.amount_cents, status: shipmentStatus(o), created_at: o.created_at, delivered_at: o.delivered_at,
   refund_status: o.refund_status ?? null,
@@ -155,6 +171,84 @@ export const useAdminData = (userId: string | null) =>
     },
   });
 
+export interface DayPoint { day: string; label: string; shipments: number }
+
+/** Resumo de um intervalo de datas, calculado no servidor sobre todos os rastreios. */
+export interface AdminOverview {
+  shipments: number; units: number; amount_cents: number; delivered: number; refunded: number; in_transit: number;
+  errors: number; requests: number; new_users: number; daily: AdminDailyTrackings[]; top: { store_id: string; total: number }[];
+}
+/** Ficha de um usuário: totais, requisições, envios recentes e produtos mais enviados. */
+export interface ClientSummary {
+  total: number; units: number; amount_cents: number; today: number; last_7_days: number; last_30_days: number;
+  refunded: number; delivered: number; in_transit: number; first_order_at: string | null; last_order_at: string | null;
+  requests_ok: number; requests_error: number; last_request_at: string | null;
+  daily: AdminDailyTrackings[]; products: { name: string; image_url: string | null; units: number; orders: number }[];
+}
+const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
+const list = <T,>(v: unknown, map: (row: Record<string, unknown>) => T): T[] => (Array.isArray(v) ? v.map((row) => map((row ?? {}) as Record<string, unknown>)) : []);
+const dailyRows = (v: unknown) => list(v, (r): AdminDailyTrackings => ({ day: String(r.day ?? ""), total: n(r.total) }));
+
+/** Números do painel para o intervalo de datas escolhido. */
+export const useAdminOverview = (range: { from: string; to: string }, enabled = true) =>
+  useQuery<AdminOverview>({
+    queryKey: ["admin-data", "overview", range.from, range.to],
+    enabled, staleTime: 15_000, refetchInterval: 30_000, placeholderData: (previous) => previous,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_overview", { p_from: range.from, p_to: range.to });
+      if (error) throw new Error(error.message);
+      const o = (data ?? {}) as Record<string, unknown>;
+      return {
+        shipments: n(o.shipments), units: n(o.units), amount_cents: n(o.amount_cents), delivered: n(o.delivered), refunded: n(o.refunded),
+        in_transit: n(o.in_transit), errors: n(o.errors), requests: n(o.requests), new_users: n(o.new_users), daily: dailyRows(o.daily),
+        top: list(o.top, (r) => ({ store_id: String(r.store_id ?? ""), total: n(r.total) })),
+      };
+    },
+  });
+
+export const useClientSummary = (storeId: string | null) =>
+  useQuery<ClientSummary>({
+    queryKey: ["admin-data", "client", storeId],
+    enabled: Boolean(storeId), staleTime: 15_000, refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_client_summary", { p_store_id: storeId! });
+      if (error) throw new Error(error.message);
+      const o = (data ?? {}) as Record<string, unknown>;
+      const iso = (v: unknown) => (typeof v === "string" && v ? v : null);
+      return {
+        total: n(o.total), units: n(o.units), amount_cents: n(o.amount_cents), today: n(o.today), last_7_days: n(o.last_7_days), last_30_days: n(o.last_30_days),
+        refunded: n(o.refunded), delivered: n(o.delivered), in_transit: n(o.in_transit), first_order_at: iso(o.first_order_at), last_order_at: iso(o.last_order_at),
+        requests_ok: n(o.requests_ok), requests_error: n(o.requests_error), last_request_at: iso(o.last_request_at), daily: dailyRows(o.daily),
+        products: list(o.products, (r) => ({ name: String(r.name ?? "Produto"), image_url: iso(r.image_url), units: n(r.units), orders: n(r.orders) })),
+      };
+    },
+  });
+
+/** As requisições mais recentes de um usuário (o resumo geral só guarda as últimas de todos). */
+export const useClientLogs = (storeId: string) =>
+  useQuery<AdminLog[]>({
+    queryKey: ["admin-data", "client-logs", storeId],
+    staleTime: 15_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("webhook_logs").select("id, store_id, status, error_message, created_at")
+        .eq("store_id", storeId).order("created_at", { ascending: false }).order("id").range(0, 199);
+      if (error) throw new Error(error.message);
+      return (data ?? []) as AdminLog[];
+    },
+  });
+
+/** Série diária entre dois dias (inclusive), com zero nos dias sem rastreio. */
+export function rangeSeries(daily: AdminDailyTrackings[], from: string, to: string): DayPoint[] {
+  const totals = new Map(daily.map((d) => [d.day, d.total]));
+  const points: DayPoint[] = [];
+  const end = Date.parse(`${to}T00:00:00Z`);
+  for (let t = Date.parse(`${from}T00:00:00Z`); t <= end && points.length < 800; t += 86_400_000) {
+    const key = new Date(t).toISOString().slice(0, 10);
+    points.push({ day: key, label: `${key.slice(8, 10)}/${key.slice(5, 7)}`, shipments: totals.get(key) ?? 0 });
+  }
+  return points;
+}
+
 export const formatBRL = (cents: number) =>
   (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 export const formatInt = (n: number) => n.toLocaleString("pt-BR");
@@ -170,8 +264,6 @@ export const formatPhone = (digits: string | null) => {
 /** Chave de dia no fuso de São Paulo (YYYY-MM-DD). */
 export const dayKey = (iso: string) =>
   new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-
-export interface DayPoint { day: string; label: string; shipments: number }
 
 /** Série diária dos últimos `days` dias de rastreios criados. */
 export function buildSeries(d: Pick<AdminData, "daily">, days: number, now = Date.now()): DayPoint[] {
