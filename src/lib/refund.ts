@@ -1,0 +1,25 @@
+import { supabase } from "@/integrations/supabase/client";
+import { FunctionsHttpError } from "@supabase/supabase-js";
+export { REFUND_BUSINESS_DAYS, REFUND_TERMS_VERSION, REFUND_REASONS, validRefundInput, validRefundQuery } from "../../supabase/functions/_shared/refund-rules";
+export type { RefundItem } from "../../supabase/functions/_shared/refund-rules";
+import type { RefundItem } from "../../supabase/functions/_shared/refund-rules";
+export interface RefundRequest {
+  id: string; status: "requested" | "processing" | "completed"; deadline_at: string; created_at: string; previous_status: string; needs_approval?: boolean;
+}
+export interface RefundPurchase {
+  id: string; code: string; created_at: string; amount_cents: number; status: string; items: RefundItem[]; proof: string; verified: boolean; accessToken?: string; eligible: boolean; blocked_reason: string | null; request: RefundRequest | null;
+}
+export const reasonLabels: Record<string, string> = {
+  arrependimento: "Me arrependi da compra", compra_duplicada: "Fiz a compra em duplicidade", prazo_entrega: "Prazo de entrega", produto_defeituoso: "Produto com defeito", produto_diferente: "Recebi um produto diferente", outro: "Outro motivo",
+};
+export async function refundCall<T>(body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke("refund-request", { body });
+  if (error) {
+    if (error instanceof FunctionsHttpError) {
+      const details = await error.context.json().catch(() => null);
+      throw new Error(details?.error ?? "Não foi possível concluir. Tente novamente.");
+    }
+    throw new Error("Não foi possível conectar. Tente novamente.");
+  }
+  return data as T;
+}
