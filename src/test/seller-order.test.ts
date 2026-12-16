@@ -162,3 +162,26 @@ describe("endereço usado nos links de rastreio", () => {
     }
   });
 });
+
+describe("painel do administrador: envios e credenciais", () => {
+  it("soma as unidades de todos os itens do pedido", async () => {
+    const { itemsQuantity } = await import("@/lib/adminData");
+    expect(itemsQuantity([{ name: "A", quantity: 2 }, { name: "B", quantity: 3 }])).toBe(5);
+    expect(itemsQuantity(null)).toBe(0);
+  });
+  it("pedido entregue aparece como entregue e pedido cancelado ou reembolsado como devolvido", async () => {
+    const { shipmentStatus } = await import("@/lib/adminData");
+    expect(shipmentStatus({ status: "paid", delivered_at: null })).toBe("in_transit");
+    expect(shipmentStatus({ status: "paid", delivered_at: "2026-12-16T12:00:00Z" })).toBe("delivered");
+    expect(shipmentStatus({ status: "canceled", delivered_at: null })).toBe("returned");
+    expect(shipmentStatus({ status: "refunded", delivered_at: null })).toBe("returned");
+  });
+  it("a mensagem para o seller leva só a chave, o endereço de envio e a documentação", async () => {
+    const { credentialsMessage } = await import("@/components/admin-panel/UserCredentials");
+    const text = credentialsMessage("Loja Teste", "abc123", "https://exemplo.test");
+    expect(text).toContain("Chave de API: abc123");
+    expect(text).toContain("track-ingest?key=abc123");
+    expect(text).toContain("https://exemplo.test/docs");
+    expect(text).not.toMatch(/crédito|senha de acesso|painel/i);
+  });
+});
