@@ -24,7 +24,7 @@ export const PAYLOAD = JSON.stringify(EXAMPLE, null, 2);
 
 export const SNIPPETS: Record<string, string> = {
   "Só o link": `# Envie o pedido para este link a partir do servidor do seu site de vendas
-# (copie o seu pronto no painel → Webhook):
+# (troque SUA_CHAVE pela chave de API que você recebeu):
 ${ENDPOINT}?key=SUA_CHAVE
 
 # Método POST, corpo em JSON com os campos acima.
@@ -85,12 +85,11 @@ export const FIELDS: Field[] = [
 export const ERRORS: [string, string][] = [
   ["400", "Campos inválidos — a resposta traz `invalid_fields` com a lista."],
   ["400", "JSON inválido — o corpo não é um JSON bem formado (confira aspas e vírgulas)."],
-  ["401", "Link sem identificação, ou chave inválida. Use o link completo do painel ou o header X-Api-Key."],
+  ["401", "Link sem identificação, ou chave inválida. Use a chave de API que você recebeu, no link (?key=) ou no header X-Api-Key."],
   ["405", "Método diferente de POST (ex.: GET aberto no navegador)."],
-  ["402", "Saldo de créditos insuficiente."],
   ["413", "Corpo maior que 20 KB."],
   ["409", "Referência já usada com dados diferentes. Use a mesma referência e o mesmo pedido no reenvio."],
-  ["500 / 503", "Falha interna ou serviço indisponível. Consulte o painel; reenvie com a mesma referência para evitar duplicação."],
+  ["500 / 503", "Falha interna ou serviço indisponível. Aguarde e reenvie com a mesma referência para evitar duplicação."],
 ];
 
 export const SECTIONS = [["inicio", "Início rápido"], ["auth", "Autenticação"], ["endpoint", "Criar rastreio"], ["campos", "Campos"], ["exemplos", "Exemplos"], ["teste", "Testar agora"], ["respostas", "Respostas"], ["checklist", "Checklist"], ["emails", "E-mails"], ["limites", "Limites e segurança"]];

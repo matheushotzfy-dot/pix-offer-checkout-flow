@@ -49,7 +49,6 @@ function lazyRetry<P extends object>(
 
 const Landing = lazyRetry(() => import("./pages/Landing.tsx"));
 const Auth = lazyRetry(() => import("./pages/Auth.tsx"));
-const Dashboard = lazyRetry(() => import("./pages/Dashboard.tsx"));
 const AdminPanel = lazyRetry(() => import("./pages/AdminPanel.tsx"));
 const Docs = lazyRetry(() => import("./pages/Docs.tsx"));
 const Rastreio = lazyRetry(() => import("./pages/Rastreio.tsx"));
@@ -69,8 +68,9 @@ const AppRoutes = () => (
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Auth mode="login" />} />
-      <Route path="/cadastro" element={<Auth mode="signup" />} />
-      <Route path="/app" element={<Dashboard />} />
+      {/* Sem cadastro público nem painel do seller: as contas são emitidas pelo administrador. */}
+      <Route path="/cadastro" element={<Navigate to="/login" replace />} />
+      <Route path="/app" element={<Navigate to="/login" replace />} />
       <Route path="/paineladmin" element={<AdminPanel />} />
       <Route path="/painel" element={<Navigate to="/paineladmin" replace />} />
       <Route path="/docs" element={<Docs />} />

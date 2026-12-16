@@ -22,11 +22,16 @@ const Auth = ({ mode }: { mode: Mode }) => {
     document.title = mode === "login" ? "Entrar — conX API" : "Criar conta — conX API";
   }, [mode]);
 
-  /** Admins vão para o painel administrativo; lojistas, para o painel da conta. */
+  /** Só administradores entram; o painel administrativo recusa qualquer outra conta. */
   const goHome = async (userId: string) => {
     const { data } = await supabase
       .from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
-    navigate(data ? "/paineladmin" : "/app", { replace: true });
+    if (!data) {
+      await supabase.auth.signOut();
+      toast({ title: "Acesso restrito à equipe", description: "Esta conta não é de administrador.", variant: "destructive" });
+      return;
+    }
+    navigate("/paineladmin", { replace: true });
   };
 
   useEffect(() => {
@@ -177,7 +182,7 @@ const Auth = ({ mode }: { mode: Mode }) => {
 
               <p className="text-xs text-muted-foreground text-center mt-4">
                 {mode === "login" ? (
-                  <>Ainda não tem conta? <Link to="/cadastro" className="font-bold text-primary hover:underline">Cadastre-se</Link></>
+                  <>Acesso restrito à equipe da plataforma.</>
                 ) : (
                   <>Já tem conta? <Link to="/login" className="font-bold text-primary hover:underline">Entrar</Link></>
                 )}

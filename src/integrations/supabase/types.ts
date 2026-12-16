@@ -1043,31 +1043,43 @@ export type Database = {
       stores: {
         Row: {
           api_key: string
+          contact_email: string | null
+          contact_name: string | null
           created_at: string
+          created_by: string | null
           deleted_at: string | null
           id: string
           name: string
+          phone: string | null
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
           api_key?: string
+          contact_email?: string | null
+          contact_name?: string | null
           created_at?: string
+          created_by?: string | null
           deleted_at?: string | null
           id?: string
           name: string
+          phone?: string | null
           updated_at?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           api_key?: string
+          contact_email?: string | null
+          contact_name?: string | null
           created_at?: string
+          created_by?: string | null
           deleted_at?: string | null
           id?: string
           name?: string
+          phone?: string | null
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -1314,6 +1326,49 @@ export type Database = {
         Args: { p_amount: number; p_note: string; p_store_id: string }
         Returns: number
       }
+      admin_client_fields: {
+        Args: {
+          p_contact_name: string
+          p_email: string
+          p_name: string
+          p_phone: string
+        }
+        Returns: Json
+      }
+      admin_client_orders: {
+        Args: {
+          p_before?: string
+          p_before_id?: string
+          p_limit?: number
+          p_status?: string
+          p_store_id?: string
+        }
+        Returns: {
+          address_city: string
+          address_state: string
+          amount_cents: number
+          created_at: string
+          customer_name: string
+          delivered_at: string
+          external_reference: string
+          id: string
+          items: Json
+          quantity: number
+          refund_status: string
+          status: string
+          store_id: string
+          tracking_code: string
+        }[]
+      }
+      admin_create_client: {
+        Args: {
+          p_contact_name: string
+          p_email: string
+          p_name: string
+          p_phone?: string
+        }
+        Returns: Json
+      }
       admin_daily_trackings: {
         Args: { p_days?: number }
         Returns: {
@@ -1359,6 +1414,38 @@ export type Database = {
           revenue_cents: number
         }[]
       }
+      admin_issue_refund: {
+        Args: {
+          p_admin_id: string
+          p_deadline: string
+          p_order_id: string
+          p_reason: string
+        }
+        Returns: {
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          deadline_at: string
+          details: string
+          email_sent_at: string | null
+          id: string
+          order_id: string
+          previous_status: string
+          reason: string
+          refund_reference: string | null
+          request_type: string
+          status: string
+          terms_accepted_at: string
+          terms_version: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "refund_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       admin_kit_bump_funnel: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -1373,6 +1460,10 @@ export type Database = {
           submit_with_kit: number
           submit_without_kit: number
         }[]
+      }
+      admin_rotate_client_api_key: {
+        Args: { p_store_id: string }
+        Returns: string
       }
       admin_search_orders: {
         Args: { p_term: string }
@@ -1389,6 +1480,10 @@ export type Database = {
           store_id: string
         }[]
       }
+      admin_set_client_active: {
+        Args: { p_active: boolean; p_store_id: string }
+        Returns: boolean
+      }
       admin_set_credit_mode: { Args: { p_enabled: boolean }; Returns: boolean }
       admin_store_stats: {
         Args: Record<PropertyKey, never>
@@ -1404,6 +1499,16 @@ export type Database = {
           today: number
           total: number
         }[]
+      }
+      admin_update_client: {
+        Args: {
+          p_contact_name: string
+          p_email: string
+          p_name: string
+          p_phone?: string
+          p_store_id: string
+        }
+        Returns: boolean
       }
       admin_upsell_stage_counts: {
         Args: { p_from: string; p_to: string }

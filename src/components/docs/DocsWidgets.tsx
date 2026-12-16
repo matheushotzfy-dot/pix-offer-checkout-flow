@@ -1,16 +1,15 @@
 import { useState } from "react";
-import { useCreditMode } from "@/hooks/useCreditMode";
 import { Check, Copy, Loader2, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ENDPOINT, PAYLOAD } from "./docsData";
 import { resolveWebhookInput } from "@/lib/serviceUrls";
 
-export function CopyButton({ value }: { value: string }) {
+export function CopyButton({ value, label = "Copiar" }: { value: string; label?: string }) {
   const [ok, setOk] = useState(false);
   const [failed, setFailed] = useState(false);
   return (
-    <Button type="button" variant="outline" size="sm" aria-label={failed ? "Cópia indisponível; selecione o texto" : "Copiar"} onClick={async () => { try { await navigator.clipboard.writeText(value); setFailed(false); setOk(true); setTimeout(() => setOk(false), 1500); } catch { setOk(false); setFailed(true); } }}
+    <Button type="button" variant="outline" size="sm" aria-label={failed ? "Cópia indisponível; selecione o texto" : label} onClick={async () => { try { await navigator.clipboard.writeText(value); setFailed(false); setOk(true); setTimeout(() => setOk(false), 1500); } catch { setOk(false); setFailed(true); } }}
       className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-3 py-1 text-[11px] font-semibold text-muted-foreground hover:text-primary">
       {ok ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} {failed ? "Selecione o texto" : ok ? "Copiado" : "Copiar"}
     </Button>
@@ -39,7 +38,6 @@ export function Section({ id, title, children }: { id: string; title: string; ch
 }
 
 export function LiveTest() {
-  const { enabled: credit } = useCreditMode();
   const [key, setKey] = useState("");
   const [body, setBody] = useState(PAYLOAD);
   const [loading, setLoading] = useState(false);
@@ -63,8 +61,8 @@ export function LiveTest() {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">Envia uma requisição real. Se der certo, cria um rastreio de verdade{credit ? <> e <strong className="text-foreground">consome 1 crédito</strong></> : null}. Substitua foto e destinatário; endereços .invalid não recebem e-mails. Mantenha a mesma client_reference_id ao repetir o mesmo pedido.</p>
-      <input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Cole seu link completo (Painel → Webhook)" aria-label="Link do webhook"
+      <p className="text-sm text-muted-foreground">Envia uma requisição real. Se der certo, cria um rastreio de verdade. Substitua foto e destinatário; endereços .invalid não recebem e-mails. Mantenha a mesma client_reference_id ao repetir o mesmo pedido.</p>
+      <input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Cole a chave de API ou o endereço de envio que você recebeu" aria-label="Chave de API ou endereço de envio"
         className="w-full rounded-lg border border-input bg-background px-4 py-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={14} aria-label="Corpo JSON" spellCheck={false}
         className="w-full rounded-lg border border-input bg-background p-4 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />

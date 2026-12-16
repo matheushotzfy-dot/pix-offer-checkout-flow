@@ -36,6 +36,20 @@
       "when": 1797455670723,
       "tag": "0004_admin_search_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797457185443,
+      "tag": "0005_stores_without_login",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797457254178,
+      "tag": "0006_admin_clients_and_refunds",
+      "breakpoints": true
     }
   ]
 }

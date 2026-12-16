@@ -1,30 +1,23 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { LifeBuoy, ArrowLeftRight, CreditCard, LayoutDashboard, Loader2, LogOut, Package, RefreshCw, ShieldAlert, Store, ToggleRight, Truck, Webhook } from "lucide-react";
+import { LayoutDashboard, Loader2, LogOut, Package, RefreshCw, ShieldAlert, Truck, Users, Webhook } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PlatformShell } from "@/components/platform/PlatformShell";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAdminData } from "@/lib/adminData";
 import { OverviewSection } from "@/components/admin-panel/OverviewSection";
-import { SupportSection } from "@/components/admin-panel/SupportSection";
-import { useTickets } from "@/components/support/useTickets";
 import RefundsTab from "@/components/admin/RefundsTab";
-import { BillingSection } from "@/components/admin-panel/BillingSection";
-import { StoresSection } from "@/components/admin-panel/StoresSection";
-import { LedgerSection, LogsSection, PurchasesSection, ShipmentsSection } from "@/components/admin-panel/ListSections";
+import { UsersSection } from "@/components/admin-panel/UsersSection";
+import { LogsSection, ShipmentsSection } from "@/components/admin-panel/ListSections";
 
 const NAV = [
   { key: "overview", label: "Visão geral", Icon: LayoutDashboard },
-  { key: "stores", label: "Contas", Icon: Store },
-  { key: "sales", label: "Vendas", Icon: CreditCard },
-  { key: "ledger", label: "Créditos", Icon: ArrowLeftRight },
-  { key: "billing", label: "Cobrança", Icon: ToggleRight },
+  { key: "users", label: "Usuários", Icon: Users },
   { key: "shipments", label: "Rastreios", Icon: Truck },
   { key: "refunds", label: "Reembolsos", Icon: Package },
   { key: "logs", label: "Webhooks", Icon: Webhook },
-  { key: "support", label: "Suporte", Icon: LifeBuoy },
 ] as const;
 type Key = (typeof NAV)[number]["key"];
 
@@ -37,8 +30,6 @@ const AdminPanel = () => {
   const [gate, setGate] = useState<Gate>({ state: "loading" });
   const queryClient = useQueryClient();
   const query = useAdminData(gate.state === "ok" ? gate.userId : null);
-  const tickets = useTickets(gate.state === "ok" ? gate.userId : null, "all");
-  const openTickets = tickets.data?.filter((t) => t.status === "open").length ?? 0;
 
   useEffect(() => { document.title = "Admin — conX API"; }, []);
 
@@ -79,7 +70,7 @@ const AdminPanel = () => {
           <>
             <ShieldAlert className="h-10 w-10 text-destructive" />
             <p className="font-pro text-lg font-bold">Acesso restrito a administradores</p>
-            <Link to="/app" className="text-sm font-bold text-primary hover:underline">Ir para o meu painel</Link>
+            <Link to="/" className="text-sm font-bold text-primary hover:underline">Voltar ao início</Link>
           </>
         )}
       </div>
@@ -90,7 +81,7 @@ const AdminPanel = () => {
   const d = query.data;
 
   return (
-    <PlatformShell admin active={tab} accountName={gate.email} onSignOut={signOut} items={NAV.map((n) => ({key: n.key, title: n.label, to: `/paineladmin?s=${n.key}`, Icon: n.Icon, badge: n.key === "support" ? openTickets : undefined}))}>
+    <PlatformShell admin active={tab} accountName={gate.email} onSignOut={signOut} items={NAV.map((n) => ({key: n.key, title: n.label, to: `/paineladmin?s=${n.key}`, Icon: n.Icon}))}>
       <div className="min-w-0">
         <header className="flex items-center justify-between border-b border-border pb-5">
           <div>
@@ -117,13 +108,9 @@ const AdminPanel = () => {
               {Array.from({ length: 8 }, (_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-card" />)}
             </div>
           ) : tab === "overview" ? <OverviewSection data={d} />
-            : tab === "stores" ? <StoresSection data={d} />
-            : tab === "sales" ? <PurchasesSection data={d} />
-            : tab === "ledger" ? <LedgerSection data={d} />
-            : tab === "billing" ? <BillingSection data={d} />
+            : tab === "users" ? <UsersSection data={d} />
             : tab === "shipments" ? <ShipmentsSection data={d} />
             : tab === "refunds" ? <RefundsTab />
-            : tab === "support" ? <SupportSection data={d} userId={gate.userId} />
             : <LogsSection data={d} />}
         </main>
       </div>

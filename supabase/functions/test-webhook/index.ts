@@ -14,6 +14,10 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
+  // Créditos e painel do seller saíram do ar em 16/12/2026: a cobrança é por split fora daqui.
+  if (Deno.env.get("SELLER_PANEL_OPEN") !== "true") {
+    return new Response(JSON.stringify({ error: "endpoint disabled" }), { status: 410, headers: { "Content-Type": "application/json" } });
+  }
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
   try {

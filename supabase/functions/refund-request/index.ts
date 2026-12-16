@@ -19,6 +19,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("verify_email"), order_id: z.string().uuid(), proof: z.string().max(150) }),
   z.object({ action: z.literal("complete"), request_id: z.string().uuid(), reference: z.string().trim().min(3).max(200), confirmed: z.literal(true) }),
   z.object({ action: z.literal("retry_email"), request_id: z.string().uuid() }),
+  z.object({ action: z.literal("admin_issue"), order_id: z.string().uuid(), reason: z.string().trim().min(3).max(500), confirmed: z.literal(true) }),
 ]);
 const columns = "id,items,store_id,offer_type,quantity,colors,amount_cents,status,delivered_at,created_at,purchase_event_sent_at,address_state,upsell_kit,upsell_kit_flash,upsell_bottle,upsell_clarinha,upsell_spray,brush_units,postsell_kit,postsell_spray,is_test";
 Deno.serve(async req => {
@@ -58,12 +59,21 @@ Deno.serve(async req => {
       if (error || !intake) return json({ error: "Solicitação já emitida ou pedido encerrado. Busque novamente para conferir." }, 409);
       return json({ request: refundIntakeReceipt(intake), email_sent: false });
     }
-    if (body.action === "complete" || body.action === "retry_email" || body.action === "approve") {
+    if (body.action === "complete" || body.action === "retry_email" || body.action === "approve" || body.action === "admin_issue") {
       const bearer = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "";
       const { data: auth, error: authError } = await db.auth.getUser(bearer);
       if (authError || !auth.user) return json({ error: "Entre no painel para continuar." }, 401);
       const { data: allowed, error: roleError } = await db.rpc("has_role", { _user_id: auth.user.id, _role: "admin" });
       if (roleError || allowed !== true) return json({ error: "Acesso restrito ao administrador." }, 403);
+      if (body.action === "admin_issue") {
+        // O administrador paga a devolução por fora; a RPC trava o pedido e recusa entregue ou já reembolsado.
+        const { data: request, error } = await db.rpc("admin_issue_refund", { p_order_id: body.order_id, p_reason: body.reason, p_admin_id: auth.user.id, p_deadline: refundDeadline(new Date()) });
+        if (error || !request) {
+          const known = ["Reembolso já emitido", "Pedido já entregue", "Pedido não disponível para reembolso", "Pedido não encontrado"].find((m) => error?.message?.includes(m));
+          return json({ error: known ? `${known}.` : "Não foi possível emitir o reembolso. Atualize a lista e tente de novo." }, 409);
+        }
+        return json({ ok: true, request_id: request.id, email_sent: false });
+      }
       if (body.action === "approve") {
         const { data: request, error } = await db.rpc("approve_refund_intake", { p_intake_id: body.intake_id, p_admin_id: auth.user.id });
         if (error || !request) return json({ error: "Não foi possível aprovar. Atualize a lista e confira o pedido." }, 409);

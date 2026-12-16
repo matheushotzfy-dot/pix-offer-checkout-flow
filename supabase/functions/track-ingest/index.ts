@@ -1,7 +1,7 @@
 // Recebimento de pedidos dos vendedores (plataforma de rastreio).
-// O vendedor envia POST com X-Api-Key (ou ?key=). Validamos tudo e, numa única
-// operação no banco, debitamos 1 crédito (quando o modo créditos está ligado),
-// gravamos o pedido e o extrato.
+// O vendedor envia POST com X-Api-Key (ou ?key=). A chave é emitida pelo
+// administrador; validamos tudo e gravamos o pedido numa única operação no banco.
+// Não há créditos: a cobrança é feita por split fora desta plataforma.
 // O pedido entra no mesmo rastreio usado pelos transportadores.
 import { createClient } from "npm:@supabase/supabase-js@2.104.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
@@ -16,7 +16,6 @@ const ingestCorsHeaders = {
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...ingestCorsHeaders, "Content-Type": "application/json" } });
-const noCreditReply = () => json({ error: "Saldo de créditos insuficiente. Compre um pacote no painel." }, 402);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: ingestCorsHeaders });
@@ -42,11 +41,6 @@ Deno.serve(async (req) => {
     if (e) console.error("track-ingest log failed", e.message);
   };
 
-  // Uma RPC travada confere o saldo e registra no máximo um aviso por esgotamento.
-  const { data: hasCredits, error: creditError } = await db.rpc("ingest_credit_available", { p_store_id: store.id });
-  if (creditError || typeof hasCredits !== "boolean") return json({ error: "Serviço temporariamente indisponível." }, 503);
-  if (!hasCredits) return noCreditReply();
-
   let body: unknown;
   try { body = JSON.parse(raw); } catch {
     await log("error", null, "JSON inválido");
@@ -65,13 +59,14 @@ Deno.serve(async (req) => {
     await log("error", body, "falha ao criar o rastreio");
     return json({ error: "Falha ao criar o rastreio. Tente novamente." }, 500);
   }
-  const r = result as { error?: string; id?: string; balance?: number; replayed?: boolean; billing_mode?: string };
+  const r = result as { error?: string; id?: string; replayed?: boolean };
   if (r?.error === "reference_conflict") {
     await log("error", body, "Número do pedido já usado com dados diferentes");
     return json({ error: "Referência já utilizada com dados diferentes." }, 409);
   }
-  if (r?.error === "insufficient_credits") return noCreditReply();
-  if (!r?.id || typeof r.balance !== "number") return json({ error: "Resposta indisponível. Consulte o painel antes de reenviar." }, 500);
+  // A conta foi desativada entre a leitura da chave e a gravação.
+  if (r?.error === "store_inactive") return json({ error: "Chave de API inválida" }, 401);
+  if (!r?.id) return json({ error: "Resposta indisponível. Consulte o painel antes de reenviar." }, 500);
 
   const code = trackingCode(r.id);
   if (!r.replayed) EdgeRuntime.waitUntil(sendSellerConfirmation(db, r.id).catch((e) => console.error("seller confirmation failed", e instanceof Error ? e.message : e)));
@@ -82,9 +77,6 @@ Deno.serve(async (req) => {
     tracking_code: code,
     tracking_url: `${SITE_URL}/rastreio/${code}`,
     shipment_id: r.id,
-    // Com o modo créditos desligado nada é debitado e o saldo não se aplica.
-    credits_remaining: r.billing_mode === "external" ? null : r.balance,
-    billing_mode: r.billing_mode === "external" ? "external" : "credit",
     replayed: Boolean(r.replayed),
   }, r.replayed ? 200 : 201);
 });
