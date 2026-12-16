@@ -38,7 +38,8 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
-const STORE_CHECKOUT_CLOSED = true;
+// Fechada por padrão; só reabre se o segredo STORE_CHECKOUT_OPEN for criado (os testes do código preservado o definem).
+const STORE_CHECKOUT_CLOSED = !Deno.env.get("STORE_CHECKOUT_OPEN");
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
