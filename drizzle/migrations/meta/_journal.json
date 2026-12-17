@@ -71,6 +71,13 @@
       "when": 1797469639447,
       "tag": "0009_revoke_obsolete_seller_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797472167295,
+      "tag": "0010_has_role_bound_to_caller",
+      "breakpoints": true
     }
   ]
 }

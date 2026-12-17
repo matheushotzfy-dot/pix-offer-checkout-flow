@@ -9,7 +9,7 @@ import { shouldNotifyTrackingStep } from "../_shared/tracking-email-rules.ts";
 // Idempotente via orders.tracking_status_email_sent_at → nunca reenvia (evita spam).
 //
 // Uso:
-//   POST { since?: "2026-08-15", limit?: 200, dry_run?: true, order_id?, to_override? }
+//   POST { since?: "2026-08-15", limit?: 200, dry_run?: true, order_id? }
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.104.0";
 
 const corsHeaders = {
@@ -110,10 +110,10 @@ function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 
-async function sendEmail(order: any, subject: string, html: string, to?: string) {
+async function sendEmail(order: any, subject: string, html: string) {
   const res = await sendSiteEmail({
       from: FROM_EMAIL,
-      to: [to || order.customer_email],
+      to: [order.customer_email],
       reply_to: REPLY_TO,
       subject,
       html,
@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-  let body: { since?: string; limit?: number; dry_run?: boolean; order_id?: string; to_override?: string } = {};
+  let body: { since?: string; limit?: number; dry_run?: boolean; order_id?: string } = {};
   if (req.method === "POST") { try { body = await req.json(); } catch { /* vazio */ } }
 
   // Modo teste/preview de um pedido específico — não marca o pedido.
@@ -149,10 +149,11 @@ Deno.serve(async (req) => {
     const code = String(one.id).slice(0, 8).toUpperCase();
     const mail = buildEmail(one, code);
     if (body.dry_run) return jsonResponse({ ok: true, dry_run: true, code, subject: mail.subject, status: mail.currentTitle, html: mail.html });
-    if (one.is_test && !body.to_override) return jsonResponse({ error: "Informe destinatário de teste" }, 400);
+    // O aviso só vai ao e-mail gravado no pedido: nenhum chamador escolhe outro destinatário.
+    if (one.is_test) return jsonResponse({ ok: true, skipped: "test_order" });
     if (one.status !== "paid") return jsonResponse({ ok: true, skipped: "not_paid" });
-    const ok = await sendEmail(one, mail.subject, mail.html, body.to_override);
-    return jsonResponse({ ok, manual: true, code, status: mail.currentTitle, sent_to: body.to_override || one.customer_email });
+    const ok = await sendEmail(one, mail.subject, mail.html);
+    return jsonResponse({ ok, manual: true, code, status: mail.currentTitle, sent_to: one.customer_email });
   }
 
   const limit = Math.min(Number(body.limit ?? 100), 300);
