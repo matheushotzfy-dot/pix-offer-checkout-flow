@@ -714,7 +714,7 @@ const Checkout = () => {
 
         <footer className="px-5 py-6 border-t border-ink/10 text-center">
           <p className="text-[11px] text-stone">
-            Dúvidas? <a href="mailto:rastreio@guardachuvavip.com" className="text-terracotta hover:underline">rastreio@guardachuvavip.com</a>
+            Dúvidas? <a href="mailto:rastreio@conxrastreiosbrasil.com" className="text-terracotta hover:underline">rastreio@conxrastreiosbrasil.com</a>
           </p>
         </footer>
       </div>

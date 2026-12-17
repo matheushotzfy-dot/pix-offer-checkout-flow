@@ -53,10 +53,10 @@ export function buildHtml(order: Record<string, unknown>) {
   ].filter(Boolean).join(" · ");
   if (isSellerOrder(order)) {
     return emailLayout({
-      title: "Seu pedido já pode ser rastreado", eyebrow: "Pedido recebido", tone: "success",
-      preview: `${firstName}, seu pedido entrou em separação. Acompanhe a entrega pelo rastreio.`,
+      title: "Seu pedido está a caminho!", eyebrow: "Pedido confirmado", tone: "success",
+      preview: `${firstName}, seu pedido ${trackingCode} já pode ser rastreado. Veja produtos, valor e acompanhe a entrega.`,
       code: trackingCode, trackingUrl: links.tracking, refundUrl: links.refund,
-      body: emailParagraph(`Olá, <strong>${escapeEmail(firstName)}</strong>! Seu pedido foi recebido para entrega e já entrou em <strong>separação</strong>. Você receberá atualizações a cada etapa.`)
+      body: emailParagraph(`Olá, <strong>${escapeEmail(firstName)}</strong>! Recebemos o seu pedido e ele já entrou em <strong>separação</strong> no nosso centro de distribuição. A partir de agora você acompanha cada etapa da entrega pelo botão <strong>Rastrear pedido</strong>, e avisamos por e-mail sempre que o pacote avançar.`)
         + emailProduct(order)
         + emailNotice("Entrega do seu pedido", `Previsão de chegada: <strong>${escapeEmail(deliveryEstimate(order))}</strong>.<br>Coleta às 17h em dias úteis. Acompanhe as datas previstas no rastreio.`)
         + emailNotice("Endereço de entrega", `<strong>${escapeEmail(order.customer_name)}</strong> · CPF ${escapeEmail(maskCPF(String(order.customer_cpf ?? "")))}<br>${escapeEmail(address)}`),
@@ -141,7 +141,7 @@ ${SITE_URL}
 /** Assunto igual no Resend e na Twilio: mesmo pedido, mesma frase. */
 export function buildSubject(order: any): string {
   const trackingCode = shipmentId(order).slice(0, 8).toUpperCase();
-  if (isSellerOrder(order)) return `Seu pedido ${trackingCode} já pode ser rastreado — ${EMAIL_BRAND}`;
+  if (isSellerOrder(order)) return `📦 Seu pedido ${trackingCode} está a caminho — ConX Rastreio`;
   const offerId = resolveOfferId(order);
   return isKit(order)
     ? `${OFFER_TITLES[offerId] ?? "Item adicional"} confirmado — pedido ${trackingCode}`

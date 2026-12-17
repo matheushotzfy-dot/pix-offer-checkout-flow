@@ -623,7 +623,7 @@ const Index = () => {
           <p className="font-display font-extrabold text-xl tracking-[0.02em] text-cobalt">Vivenpro</p>
           <p className="text-[11px] text-stone">© {PRODUCT.line} · Todos os direitos reservados</p>
           <p className="text-[11px] text-stone">
-            Atendimento: rastreio@guardachuvavip.com
+            Atendimento: rastreio@conxrastreiosbrasil.com
           </p>
         </footer>
       </div>

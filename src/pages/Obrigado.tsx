@@ -137,7 +137,7 @@ const Obrigado = () => {
           </Link>
           <RefundLink code={orderId?.slice(0, 8)} token={searchParams.get("t") ?? undefined} className="w-full" />
           <p className="text-[11px] text-stone">
-            Dúvidas? <a href="mailto:rastreio@guardachuvavip.com" className="text-terracotta hover:underline">rastreio@guardachuvavip.com</a>
+            Dúvidas? <a href="mailto:rastreio@conxrastreiosbrasil.com" className="text-terracotta hover:underline">rastreio@conxrastreiosbrasil.com</a>
           </p>
         </div>
       </div>

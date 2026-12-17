@@ -86,7 +86,7 @@ export default function Docs() {
           </Section>
 
           <Section id="emails" title="E-mails da ConX Brasil Express">
-            <p className="text-sm text-muted-foreground">Assim que o pedido é recebido, o cliente recebe um e-mail de confirmação com os produtos, a foto, a quantidade, o endereço e o botão que abre o tracking_url desse pedido. Remetente: rastreio@guardachuvavip.com.</p>
+            <p className="text-sm text-muted-foreground">Assim que o pedido é recebido, o cliente recebe um e-mail de confirmação com os produtos, a foto, a quantidade, o endereço e o botão que abre o tracking_url desse pedido. Remetente: rastreio@conxrastreiosbrasil.com.</p>
             <p className="text-sm text-muted-foreground">Depois, o cliente é avisado a cada etapa do rastreio: coleta, trânsito, saída para entrega, tentativas de entrega e, quando houver, reembolso. Falhas de envio de e-mail não geram outro pedido.</p>
             <p className="text-sm text-muted-foreground">Reenvios com a mesma referência retornam 200 e replayed: true, sem novo e-mail; dados diferentes na mesma referência retornam 409.</p>
           </Section>
