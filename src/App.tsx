@@ -6,8 +6,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import ScrollToTop from "./components/ScrollToTop";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
-import { PanelHome, RedirectKeepingQuery } from "./components/HostRoutes";
-import { hostKind, type HostKind } from "./lib/host";
+import { ExternalRedirect, PanelHome, RedirectKeepingQuery } from "./components/HostRoutes";
+import { DOCS_SITE_URL, hostKind, PUBLIC_SITE_URL, type HostKind } from "./lib/host";
 
 // A home é a única página carregada de imediato: é a que o anúncio abre e a
 // que define a primeira impressão no celular. Todas as outras viram pedaços
@@ -70,7 +70,6 @@ const home = <Navigate to="/" replace />;
 /** Rotas públicas iguais em todos os endereços. */
 const sharedRoutes = (
   <>
-    <Route path="/docs" element={<Docs />} />
     <Route path="/rastreio" element={<Rastreio />} />
     <Route path="/rastreio/:code" element={<Rastreio />} />
     <Route path="/reembolso" element={<Reembolso />} />
@@ -83,13 +82,21 @@ const sharedRoutes = (
 /** Rotas por domínio; quem decide o tipo do endereço é só src/lib/host.ts. */
 export const AppRoutes = ({ host = hostKind() }: { host?: HostKind }) => (
   <Suspense fallback={<RouteFallback />}>
-    {host === "panel" ? (
+    {host === "docs" ? (
+      <Routes>
+        {/* docs.<domínio>: a documentação da API na própria "/". */}
+        <Route path="/" element={<Docs />} />
+        <Route path="/docs" element={<RedirectKeepingQuery to="/" />} />
+        <Route path="*" element={<ExternalRedirect to={PUBLIC_SITE_URL} />} />
+      </Routes>
+    ) : host === "panel" ? (
       <Routes>
         {/* painel.<domínio>: login e painel na própria "/", sem trocar a URL. */}
         <Route path="/" element={<PanelHome Login={Auth} Panel={AdminPanel} fallback={<RouteFallback />} />} />
         <Route path="/paineladmin" element={<RedirectKeepingQuery to="/" />} />
         <Route path="/painel" element={<RedirectKeepingQuery to="/" />} />
         {["/login", "/cadastro", "/app", "/consumidor"].map((path) => <Route key={path} path={path} element={home} />)}
+        <Route path="/docs" element={<ExternalRedirect to={DOCS_SITE_URL} />} />
         {sharedRoutes}
       </Routes>
     ) : host === "consumer" ? (
@@ -98,6 +105,7 @@ export const AppRoutes = ({ host = hostKind() }: { host?: HostKind }) => (
         <Route path="/" element={<Consumidor />} />
         <Route path="/consumidor" element={<RedirectKeepingQuery to="/" />} />
         {["/login", "/cadastro", "/app", "/paineladmin", "/painel"].map((path) => <Route key={path} path={path} element={home} />)}
+        <Route path="/docs" element={<ExternalRedirect to={DOCS_SITE_URL} />} />
         {sharedRoutes}
       </Routes>
     ) : (
@@ -108,6 +116,7 @@ export const AppRoutes = ({ host = hostKind() }: { host?: HostKind }) => (
         <Route path="/paineladmin" element={<AdminPanel />} />
         <Route path="/painel" element={<Navigate to="/paineladmin" replace />} />
         <Route path="/consumidor" element={<Consumidor />} />
+        <Route path="/docs" element={<Docs />} />
         {sharedRoutes}
       </Routes>
     )}

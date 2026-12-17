@@ -58,10 +58,23 @@ describe("domínio principal", () => {
     expect(screen.queryByText("painel admin")).toBeNull();
   });
 
-  it.each([["/rastreio", "rastreio"], ["/rastreio/A1B2C3D4", "rastreio"], ["/reembolso", "reembolso"], ["/reembolso/A1B2C3D4", "reembolso"], ["/docs", "documentação"]])("mantém %s funcionando", async (path, name) => {
+  it.each([["/rastreio", "rastreio"], ["/rastreio/A1B2C3D4", "rastreio"], ["/reembolso", "reembolso"], ["/reembolso/A1B2C3D4", "reembolso"]])("mantém %s funcionando", async (path, name) => {
     open("consumer", path);
     expect(await screen.findByRole("heading", { name })).toBeTruthy();
     expect(url()).toBe(path);
+  });
+});
+
+describe("subdomínio da documentação", () => {
+  it("abre a documentação em / e leva /docs para /", async () => {
+    expect(hostKind("docs.conxrastreiosbrasil.com")).toBe("docs");
+    const first = open("docs", "/");
+    expect(await screen.findByRole("heading", { name: "documentação" })).toBeTruthy();
+    expect(url()).toBe("/");
+    first.unmount();
+    open("docs", "/docs");
+    expect(await screen.findByRole("heading", { name: "documentação" })).toBeTruthy();
+    expect(url()).toBe("/");
   });
 });
 

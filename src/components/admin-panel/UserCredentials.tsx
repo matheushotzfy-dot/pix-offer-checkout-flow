@@ -1,16 +1,16 @@
 import { BookOpen, KeyRound } from "lucide-react";
-import { TRACKING_ORIGIN } from "@/lib/serviceUrls";
+import { DOCS_URL } from "@/lib/docsHost";
 import { CopyButton } from "@/components/docs/DocsWidgets";
 
 export interface UserCredentialsProps { name: string; apiKey: string }
 
 /** Texto pronto para enviar ao seller: só a chave de API e a documentação. */
-export function credentialsMessage(name: string, apiKey: string, origin: string): string {
+export function credentialsMessage(name: string, apiKey: string, docsUrl: string): string {
   return [
     `Acesso de ${name} ao rastreio conX API`,
     "",
     `Chave de API: ${apiKey}`,
-    `Documentação: ${origin}/docs`,
+    `Documentação: ${docsUrl}`,
     "",
     "Guarde a chave como uma senha e use-a somente no servidor do seu site de vendas.",
   ].join("\n");
@@ -30,10 +30,10 @@ export const UserCredentials = ({ name, apiKey }: UserCredentialsProps) => {
   return (
     <div className="space-y-3">
       <Line label="Chave de API" value={apiKey} Icon={KeyRound} />
-      <Line label="Documentação" value={`${TRACKING_ORIGIN}/docs`} Icon={BookOpen} />
+      <Line label="Documentação" value={DOCS_URL} Icon={BookOpen} />
       <div className="flex flex-col gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">Mensagem pronta para mandar ao seller, com a chave e a documentação.</p>
-        <CopyButton value={credentialsMessage(name, apiKey, origin)} label="Copiar tudo" />
+        <CopyButton value={credentialsMessage(name, apiKey, DOCS_URL)} label="Copiar tudo" />
       </div>
     </div>
   );

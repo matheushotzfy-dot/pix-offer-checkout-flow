@@ -64,9 +64,9 @@ describe("aba Usuários do painel administrativo", () => {
   });
 
   it("a mensagem para o seller leva só a chave de API e a documentação", () => {
-    const message = credentialsMessage("Loja Nova", "chave-123", "https://exemplo.test");
+    const message = credentialsMessage("Loja Nova", "chave-123", "https://docs.exemplo.test/");
     expect(message).toContain("Chave de API: chave-123");
-    expect(message).toContain("Documentação: https://exemplo.test/docs");
+    expect(message).toContain("Documentação: https://docs.exemplo.test/");
     expect(message).not.toMatch(/track-ingest|Endereço/);
   });
 });

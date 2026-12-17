@@ -22,6 +22,27 @@ const EXAMPLE = {
 };
 export const PAYLOAD = JSON.stringify(EXAMPLE, null, 2);
 
+/** Pedido com mais de um produto: `items` substitui os campos product_*. */
+const { product_name: _n, product_description: _d, product_image_url: _i, quantity: _q, ...BASE } = EXAMPLE;
+export const ITEMS_PAYLOAD = JSON.stringify({
+  ...BASE,
+  client_reference_id: "pedido-2026-000124",
+  amount_cents: 38980,
+  items: [
+    { name: "Tênis Runner Pro", description: "Tamanho 38, cor azul", image_url: "https://sualoja.com.br/fotos/tenis.jpg", quantity: 1, amount_cents: 29990 },
+    { name: "Meia Esportiva (kit)", image_url: "https://sualoja.com.br/fotos/meia.jpg", quantity: 2, amount_cents: 4495 },
+  ],
+}, null, 2);
+
+/** Campos da resposta de sucesso. */
+export const RESPONSE_FIELDS: [string, string][] = [
+  ["ok", "true quando o rastreio foi criado ou reaproveitado."],
+  ["tracking_code", "Código de 8 letras e números. É o que o cliente digita no site de rastreio."],
+  ["tracking_url", "Link pronto do rastreio desse pedido. Envie ao cliente ou mostre na página de obrigado."],
+  ["shipment_id", "Identificador interno do envio. Guarde junto do pedido para suporte."],
+  ["replayed", "true quando o pedido já existia (reenvio). Nesse caso nenhum e-mail novo é enviado."],
+];
+
 export const SNIPPETS: Record<string, string> = {
   "Só o link": `# Envie o pedido para este link a partir do servidor do seu site de vendas
 # (troque SUA_CHAVE pela chave de API que você recebeu):
@@ -92,5 +113,5 @@ export const ERRORS: [string, string][] = [
   ["500 / 503", "Falha interna ou serviço indisponível. Aguarde e reenvie com a mesma referência para evitar duplicação."],
 ];
 
-export const SECTIONS = [["inicio", "Início rápido"], ["auth", "Autenticação"], ["endpoint", "Criar rastreio"], ["campos", "Campos"], ["exemplos", "Exemplos"], ["teste", "Testar agora"], ["respostas", "Respostas"], ["checklist", "Checklist"], ["emails", "E-mails"], ["limites", "Limites e segurança"]];
+export const SECTIONS = [["inicio", "Início rápido"], ["enderecos", "Endereços"], ["auth", "Autenticação"], ["endpoint", "Criar rastreio"], ["varios", "Vários produtos"], ["campos", "Campos"], ["exemplos", "Exemplos"], ["teste", "Testar agora"], ["respostas", "Respostas"], ["cliente", "O que o cliente recebe"], ["emails", "E-mails"], ["limites", "Limites e segurança"], ["checklist", "Checklist"]];
 

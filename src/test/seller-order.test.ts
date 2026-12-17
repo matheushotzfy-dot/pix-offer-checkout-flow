@@ -188,10 +188,10 @@ describe("painel do administrador: envios e credenciais", () => {
   });
   it("a mensagem para o seller leva só a chave e a documentação", async () => {
     const { credentialsMessage } = await import("@/components/admin-panel/UserCredentials");
-    const text = credentialsMessage("Loja Teste", "abc123", "https://exemplo.test");
+    const text = credentialsMessage("Loja Teste", "abc123", "https://docs.exemplo.test/");
     expect(text).toContain("Chave de API: abc123");
     expect(text).not.toContain("track-ingest");
-    expect(text).toContain("https://exemplo.test/docs");
+    expect(text).toContain("https://docs.exemplo.test/");
     expect(text).not.toMatch(/crédito|senha de acesso|painel/i);
   });
 });

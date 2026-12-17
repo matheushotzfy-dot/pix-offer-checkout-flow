@@ -2,16 +2,19 @@
  * Roteamento por domínio: único lugar que decide o que cada endereço abre.
  *
  * - "panel": hostname começa com "painel." → "/" é o painel administrativo.
+ * - "docs": hostname começa com "docs." → "/" é a documentação da API.
  * - "preview": localhost → comportamento de teste ("/" entra, /consumidor, /paineladmin).
  * - "consumer": qualquer outro domínio → "/" é a página do consumidor, sem login nem painel.
  *
  * O domínio só escolhe a tela. Quem protege o painel continua sendo o login
  * de administrador conferido no backend, em qualquer endereço.
  */
-export type HostKind = "panel" | "preview" | "consumer";
+export type HostKind = "panel" | "docs" | "preview" | "consumer";
 
 /** Prefixo do subdomínio do painel administrativo. */
 export const PANEL_PREFIX = "painel.";
+/** Prefixo do subdomínio da documentação. */
+export const DOCS_PREFIX = "docs.";
 /** Endereços de teste: mantêm as rotas como sempre foram. */
 const PREVIEW_HOSTS = ["localhost", "127.0.0.1", "[::1]", "::1"] as const;
 const PREVIEW_SUFFIXES = [".localhost"] as const;
@@ -21,6 +24,7 @@ const currentHostname = (): string => (typeof window === "undefined" ? "localhos
 export function hostKind(hostname: string = currentHostname()): HostKind {
   const host = hostname.trim().toLowerCase().replace(/\.$/, "");
   if (host.startsWith(PANEL_PREFIX)) return "panel";
+  if (host.startsWith(DOCS_PREFIX)) return "docs";
   if (!host || PREVIEW_HOSTS.some((name) => name === host) || PREVIEW_SUFFIXES.some((suffix) => host.endsWith(suffix))) return "preview";
   return "consumer";
 }
@@ -34,6 +38,7 @@ export const adminPath = (kind: HostKind = hostKind()): string => (kind === "pan
 /** Endereços de produção: o site roda na VPS própria. */
 export const PUBLIC_SITE_URL = "https://conxrastreiosbrasil.com";
 export const ADMIN_URL = "https://painel.conxrastreiosbrasil.com";
+export const DOCS_SITE_URL = "https://docs.conxrastreiosbrasil.com";
 /** Proxy na VPS que repassa para o backend: `${PUBLIC_API_URL}/functions/v1/<função>`. */
 export const PUBLIC_API_URL = "https://api.conxrastreiosbrasil.com";
 

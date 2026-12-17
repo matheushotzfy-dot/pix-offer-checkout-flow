@@ -6,7 +6,7 @@ import { PLATFORM_URL, DOCS_URL } from "@/lib/docsHost";
 import { TRACKING_ORIGIN } from "@/lib/serviceUrls";
 import { DocsNavigation } from "@/components/docs/DocsNavigation";
 import { Code, CopyButton, LiveTest, Section } from "@/components/docs/DocsWidgets";
-import { ENDPOINT, ERRORS, FIELDS, PAYLOAD, SNIPPETS } from "@/components/docs/docsData";
+import { ENDPOINT, ERRORS, FIELDS, ITEMS_PAYLOAD, PAYLOAD, RESPONSE_FIELDS, SNIPPETS } from "@/components/docs/docsData";
 import { BrandMark, BrandName } from "@/components/brand/BrandLogo";
 
 export default function Docs() {
@@ -43,6 +43,29 @@ export default function Docs() {
             </ol>
           </Section>
 
+          <Section id="enderecos" title="Endereços">
+            <div className="overflow-x-auto">
+              <table className="min-w-[560px] w-full text-left text-xs">
+                <tbody>
+                  {[
+                    ["Envio de pedidos (API)", ENDPOINT],
+                    ["Rastreio do cliente", `${TRACKING_ORIGIN}/rastreio/CODIGO`],
+                    ["Reembolso do cliente", `${TRACKING_ORIGIN}/reembolso/CODIGO`],
+                    ["Busca por CPF ou código", `${TRACKING_ORIGIN}/`],
+                    ["Esta documentação", DOCS_URL.startsWith("http") ? DOCS_URL : `${TRACKING_ORIGIN}${DOCS_URL}`],
+                  ].map(([label, url]) => (
+                    <tr key={label} className="border-t border-border first:border-t-0">
+                      <td className="py-2.5 pr-4 font-medium text-foreground">{label}</td>
+                      <td className="py-2.5 font-mono text-muted-foreground break-all">{url}</td>
+                      <td className="py-2.5 pl-2 text-right"><CopyButton value={url} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-sm text-muted-foreground">Todos os endereços usam HTTPS. Não há ambiente separado de testes: use pedidos de teste com e-mail terminado em <code className="font-mono text-xs">.invalid</code>, que não recebem mensagens.</p>
+          </Section>
+
           <Section id="auth" title="Autenticação">
             <p className="text-sm leading-6 text-muted-foreground">A chave de API é emitida pela nossa equipe e identifica a sua conta em todos os envios. Envie-a no header <code className="rounded bg-muted px-1.5 font-mono text-xs text-foreground">X-Api-Key</code>, sempre a partir do servidor do seu site de vendas (nunca no código que roda no navegador). Se o seu sistema só aceita um link, coloque a chave no fim do endereço de envio: <code className="rounded bg-muted px-1.5 font-mono text-xs text-foreground">?key=SUA_CHAVE</code>. Trate a chave como uma senha.</p>
           </Section>
@@ -54,6 +77,11 @@ export default function Docs() {
               <CopyButton value={ENDPOINT} />
             </div>
             <Code title="Corpo JSON" code={PAYLOAD} />
+          </Section>
+
+          <Section id="varios" title="Vários produtos no mesmo pedido">
+            <p className="text-sm leading-6 text-muted-foreground">Quando o pedido tem mais de um produto, envie a lista <code className="rounded bg-muted px-1.5 font-mono text-xs text-foreground">items</code> no lugar de <code className="font-mono text-xs">product_name</code>, <code className="font-mono text-xs">product_description</code>, <code className="font-mono text-xs">product_image_url</code> e <code className="font-mono text-xs">quantity</code>. Cada item leva nome, foto (https), quantidade e, se quiser, descrição e preço de <strong className="text-foreground">uma unidade</strong> em centavos. O <code className="font-mono text-xs">amount_cents</code> do pedido continua sendo o <strong className="text-foreground">valor total pago</strong> (com frete e descontos).</p>
+            <Code title="Corpo JSON com items" code={ITEMS_PAYLOAD} />
           </Section>
 
           <Section id="campos" title="Campos">
@@ -85,8 +113,17 @@ export default function Docs() {
             <Code title={lang} code={SNIPPETS[lang]} />
           </Section>
 
+          <Section id="cliente" title="O que o cliente recebe">
+            <ul className="space-y-2 text-sm leading-6 text-muted-foreground">
+              <li><strong className="text-foreground">Link de rastreio:</strong> o <code className="font-mono text-xs">tracking_url</code> abre direto a página do pedido, com mapa da rota, previsão de chegada e cada etapa concluída. O cliente também pode buscar pelo CPF ou pelo código em {TRACKING_ORIGIN}.</li>
+              <li><strong className="text-foreground">Etapas da entrega:</strong> pedido recebido e em separação → coleta no centro de distribuição (às 17h em dias úteis) → transferência entre unidades → saída para entrega → entregue. Se não houver ninguém no endereço, o rastreio registra as tentativas.</li>
+              <li><strong className="text-foreground">Reembolso:</strong> o e-mail traz o botão de reembolso já com o pedido preenchido. A solicitação é analisada pela nossa equipe; o cliente informa a chave PIX e acompanha o andamento pelo mesmo link.</li>
+              <li><strong className="text-foreground">Privacidade:</strong> a página pública mostra só o primeiro nome e o CPF mascarado (529.***.***-25).</li>
+            </ul>
+          </Section>
+
           <Section id="emails" title="E-mails da ConX Brasil Express">
-            <p className="text-sm text-muted-foreground">Assim que o pedido é recebido, o cliente recebe um e-mail de confirmação com os produtos, a foto, a quantidade, o endereço e o botão que abre o tracking_url desse pedido. Remetente: rastreio@conxrastreiosbrasil.com.</p>
+            <p className="text-sm text-muted-foreground">Assim que o pedido é recebido, o cliente recebe um e-mail de confirmação da <strong className="text-foreground">ConX Rastreio</strong> com cada produto (foto, quantidade e valor), o total, a previsão de entrega, o endereço, o código de rastreio e os botões <strong className="text-foreground">Rastrear pedido</strong> e <strong className="text-foreground">Reembolso</strong>, que já abrem o pedido. Remetente: <code className="font-mono text-xs">rastreio@conxrastreiosbrasil.com</code>.</p>
             <p className="text-sm text-muted-foreground">Depois, o cliente é avisado a cada etapa do rastreio: coleta, trânsito, saída para entrega, tentativas de entrega e, quando houver, reembolso. Falhas de envio de e-mail não geram outro pedido.</p>
             <p className="text-sm text-muted-foreground">Reenvios com a mesma referência retornam 200 e replayed: true, sem novo e-mail; dados diferentes na mesma referência retornam 409.</p>
           </Section>
@@ -95,6 +132,12 @@ export default function Docs() {
 
           <Section id="respostas" title="Respostas">
             <Code title="201 — Criado" code={`{\n  "ok": true,\n  "tracking_code": "A7KQ2M9X",\n  "tracking_url": "${TRACKING_ORIGIN}/rastreio/A7KQ2M9X",\n  "shipment_id": "7f3a…",\n  "replayed": false\n}`} />
+                        <div className="overflow-x-auto">
+              <table className="min-w-[520px] w-full text-left text-xs">
+                <thead className="text-[10px] uppercase tracking-wider text-muted-foreground"><tr><th className="py-2 pr-3">Campo da resposta</th><th className="py-2">Significado</th></tr></thead>
+                <tbody>{RESPONSE_FIELDS.map(([f, d]) => <tr key={f} className="border-t border-border"><td className="py-2 pr-3 font-mono text-foreground">{f}</td><td className="py-2 text-muted-foreground">{d}</td></tr>)}</tbody>
+              </table>
+            </div>
             <ul className="space-y-2 text-sm">
               {ERRORS.map(([c, d]) => (
                 <li key={`${c}-${d}`} className="flex gap-3"><span className="w-10 shrink-0 font-mono font-bold text-destructive">{c}</span><span className="text-muted-foreground">{d}</span></li>

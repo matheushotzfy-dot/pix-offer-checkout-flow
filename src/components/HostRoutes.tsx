@@ -31,3 +31,9 @@ export function PanelHome({ Login, Panel, fallback }: PanelHomeProps) {
   if (view === "loading") return fallback;
   return view === "panel" ? <Panel onSignedOut={() => setView("login")} /> : <Login onSignedIn={() => setView("panel")} />;
 }
+
+/** Sai para outro endereço (subdomínio), trocando a página inteira. */
+export function ExternalRedirect({ to }: { to: string }) {
+  useEffect(() => { window.location.replace(to); }, [to]);
+  return null;
+}
