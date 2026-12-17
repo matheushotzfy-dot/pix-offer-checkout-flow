@@ -1,3 +1,4 @@
+import { legacyStoreClosed } from "../_shared/legacy-store.ts";
 // Edge function: bspay-webhook
 // Recebe o evento `cashin.confirmed` da BSPay. Como a BSPay assina com um
 // callback_secret que pode não estar configurado, a confirmação NUNCA é
@@ -10,6 +11,9 @@ const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
+  // Loja fora do ar desde 16/12/2026: ver _shared/legacy-store.ts.
+  const closed = legacyStoreClosed();
+  if (closed) return closed;
   if (req.method !== "POST") return json({ ok: true });
   let body: any;
   try { body = JSON.parse(await req.text()); } catch { return json({ error: "invalid json" }, 400); }

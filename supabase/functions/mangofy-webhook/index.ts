@@ -1,3 +1,4 @@
+import { legacyStoreClosed } from "../_shared/legacy-store.ts";
 // Edge function: mangofy-webhook
 // Recebe postbacks da Mangofy. O corpo NUNCA é confiado: consultamos
 // GET /payment/:code com a nossa API key e usamos status/valor da própria Mangofy.
@@ -12,6 +13,9 @@ const CODE = /^[A-Za-z0-9_-]{3,100}$/;
 const UUID = /^[0-9a-f-]{36}$/i;
 
 Deno.serve(async (req) => {
+  // Loja fora do ar desde 16/12/2026: ver _shared/legacy-store.ts.
+  const closed = legacyStoreClosed();
+  if (closed) return closed;
   if (req.method !== "POST") return json({ ok: true });
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "invalid json" }, 400); }

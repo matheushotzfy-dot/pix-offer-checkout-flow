@@ -1,3 +1,4 @@
+import { legacyStoreClosed } from "../_shared/legacy-store.ts";
 import { postUtmify } from "../_shared/utmify-http.ts";
 // Edge function: fruitfy-webhook
 // Receives Fruitfy order events (order_generated, order_paid, order_canceled, ...) and:
@@ -67,6 +68,9 @@ function isConfirmedPaidPayload(payload: WebhookPayload): boolean {
 }
 
 Deno.serve(async (req) => {
+  // Loja fora do ar desde 16/12/2026: ver _shared/legacy-store.ts.
+  const closed = legacyStoreClosed();
+  if (closed) return closed;
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   let payload: WebhookPayload;
@@ -81,7 +85,6 @@ Deno.serve(async (req) => {
   console.log("fruitfy-webhook received", {
     event: payload.event,
     webhook_id: payload.webhook_id,
-    raw: rawText.slice(0, 2000),
   });
 
   const supabase = createClient(

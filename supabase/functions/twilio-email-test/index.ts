@@ -1,3 +1,4 @@
+import { maskEmail } from "../_shared/legacy-store.ts";
 // Edge function: twilio-email-test
 // Envia o MESMO e-mail de confirmação de pedido pela API de e-mail da Twilio,
 // para validar entregabilidade sem alterar os registros dos envios de produção.
@@ -86,7 +87,7 @@ Deno.serve(async (req) => {
       },
     });
 
-    console.log("twilio-email-test OK", { order_id: order.id, to: body.to_override, from: fromAddress });
+    console.log("twilio-email-test OK", { order_id: order.id, to: maskEmail(body.to_override), from: fromAddress });
     return json({
       ok: true,
       provider: "twilio",

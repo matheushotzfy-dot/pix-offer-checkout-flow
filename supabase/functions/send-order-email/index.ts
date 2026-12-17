@@ -1,3 +1,4 @@
+import { maskEmail } from "../_shared/legacy-store.ts";
 import { authorizeEmailRequest } from "../_shared/email-auth.ts";
 import { canSendOrderConfirmation } from "../_shared/email-order-rules.ts";
 import { sendSiteEmail } from "../_shared/site-email.ts";
@@ -94,7 +95,7 @@ Deno.serve(async (req) => {
       .eq("id", order.id);
   }
 
-  console.log("send-order-email OK", { order_id: order.id, to: recipient });
+  console.log("send-order-email OK", { order_id: order.id, to: maskEmail(recipient) });
   const accepted = JSON.parse(responseBody) as { operation_id?: string };
   return jsonResponse({ ok: true, provider: "twilio", operation_id: accepted.operation_id, tracking_code: trackingCode, sent_to: recipient });
 });

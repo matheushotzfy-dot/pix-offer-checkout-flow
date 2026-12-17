@@ -1,3 +1,4 @@
+import { legacyStoreClosed } from "../_shared/legacy-store.ts";
 // Edge function: flow-webhook
 // Recebe os avisos da Flow (Payflows) enviados ao callbackUrl de cada cobrança.
 // Esses avisos NÃO são assinados, então o corpo nunca é confiado: consultamos
@@ -13,6 +14,9 @@ const TX_ID = /^[A-Za-z0-9_-]{3,100}$/;
 const UUID = /^[0-9a-f-]{36}$/i;
 
 Deno.serve(async (req) => {
+  // Loja fora do ar desde 16/12/2026: ver _shared/legacy-store.ts.
+  const closed = legacyStoreClosed();
+  if (closed) return closed;
   if (req.method !== "POST") return json({ ok: true });
   // deno-lint-ignore no-explicit-any
   let body: any;

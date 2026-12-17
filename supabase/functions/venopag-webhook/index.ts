@@ -1,3 +1,4 @@
+import { legacyStoreClosed } from "../_shared/legacy-store.ts";
 import { postUtmify } from "../_shared/utmify-http.ts";
 // Edge function: venopag-webhook
 // Receives VenoPag cashin/cashout webhooks and updates the local order.
@@ -37,6 +38,9 @@ function jsonResponse(body: unknown, status = 200) {
 }
 
 Deno.serve(async (req) => {
+  // Loja fora do ar desde 16/12/2026: ver _shared/legacy-store.ts.
+  const closed = legacyStoreClosed();
+  if (closed) return closed;
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   let payload: VenoPagWebhook;
@@ -53,7 +57,6 @@ Deno.serve(async (req) => {
     status: payload.status,
     request_number: payload.request_number,
     transaction_id: payload.transaction_id,
-    raw: raw.slice(0, 2000),
   });
 
   if (payload.type && payload.type !== "cashin") {

@@ -64,7 +64,7 @@ async function invoke(gateway: Gateway, options: { paid?: boolean; emailStatus?:
     utmifyCommission: () => ({}), utmifyTracking: () => ({}), skipUtmify: () => false,
     claimPurchaseEvent: async () => true, claimUtmifyPaid: async () => true,
     claimUtmifyKey: async () => true, releasePurchaseEvent: async () => undefined,
-    releaseUtmifyPaid: async () => undefined,
+    releaseUtmifyPaid: async () => undefined, legacyStoreClosed: () => null,
     postUtmify: async (_token: string, body: Record<string, unknown>) =>
       fetchMock("https://api.utmify.com.br/api-credentials/orders"),
   };
@@ -72,7 +72,7 @@ async function invoke(gateway: Gateway, options: { paid?: boolean; emailStatus?:
   const javascript = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const execute = new Function("require", "exports", "Deno", "fetch", "console", "globalThis", "AbortSignal", javascript);
   execute(() => modules, {}, {
-    env: { get: (key: string) => key === "UTMIFY_API_TOKEN" ? "test-token" : key === "SUPABASE_URL" ? "https://backend.example.com" : undefined },
+    env: { get: (key: string) => key === "UTMIFY_API_TOKEN" ? "test-token" : key === "STORE_CHECKOUT_OPEN" ? "1" : key === "SUPABASE_URL" ? "https://backend.example.com" : undefined },
     serve: (callback: typeof handler) => { handler = callback; },
   }, fetchMock, { log: vi.fn(), warn: vi.fn(), error: errors }, { EdgeRuntime: { waitUntil: (task: Promise<unknown>) => background.push(task) } }, { timeout: () => undefined });
   if (!handler) throw new Error("Webhook handler not registered");

@@ -1,3 +1,4 @@
+import { legacyStoreClosed } from "../_shared/legacy-store.ts";
 // Edge function: atomopay-webhook
 // Recebe eventos sale.* da ÁtomoPay. O corpo NUNCA é confiado: consultamos
 // GET /sales/:id com a nossa API key e usamos o status/valor retornados pela
@@ -11,6 +12,9 @@ const json = (b: unknown, s = 200) =>
 const UUID = /^[0-9a-f-]{36}$/i;
 
 Deno.serve(async (req) => {
+  // Loja fora do ar desde 16/12/2026: ver _shared/legacy-store.ts.
+  const closed = legacyStoreClosed();
+  if (closed) return closed;
   if (req.method !== "POST") return json({ ok: true });
   const raw = await req.text();
   // Assinatura HMAC-SHA256 de `timestamp.body` (docs ÁtomoPay), janela de 5 min.

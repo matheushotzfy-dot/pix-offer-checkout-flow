@@ -1,3 +1,4 @@
+import { legacyStoreClosed } from "../_shared/legacy-store.ts";
 import { postUtmify } from "../_shared/utmify-http.ts";
 // Edge function: hotzfy-webhook
 // Receives Hotzfy PIX payment webhooks (HMAC-SHA256 signed).
@@ -69,6 +70,9 @@ async function computeHmacHex(secret: string, body: string): Promise<string> {
 }
 
 Deno.serve(async (req) => {
+  // Loja fora do ar desde 16/12/2026: ver _shared/legacy-store.ts.
+  const closed = legacyStoreClosed();
+  if (closed) return closed;
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   const raw = await req.text();

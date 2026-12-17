@@ -23,6 +23,6 @@ export function isTestOrder(order?: TestOrderLike | null): boolean {
 /** `true` quando o envio à UTMify deve ser pulado. */
 export function skipUtmify(order?: TestOrderLike | null): boolean {
   const skip = isTestOrder(order);
-  if (skip) console.log("UTMify skipped (pedido de teste)", { email: order?.customer_email });
+  if (skip) console.log("UTMify skipped (pedido de teste)", { order_id: (order as { id?: string } | null)?.id ?? null });
   return skip;
 }
