@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { RotateCcw, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { consumerHomePath } from "@/lib/host";
 import { ConsumerBrand, focusTrackSearch } from "./ConsumerBrand";
 
 const link = "rounded-md py-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -16,7 +17,7 @@ export function ConsumerHeader() {
       </div>
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link to="/consumidor" aria-label="ConX Brasil, início" className="min-w-0"><ConsumerBrand /></Link>
+          <Link to={consumerHomePath()} aria-label="ConX Brasil, início" className="min-w-0"><ConsumerBrand /></Link>
           <nav aria-label="Seções da página" className="hidden items-center gap-7 text-sm font-semibold text-muted-foreground lg:flex">
             <a href="#como-funciona" className={link}>Como rastrear</a>
             <a href="#operacao" className={link}>Nossa operação</a>

@@ -8,7 +8,7 @@
 
 - All production mail uses `_shared/site-email.ts` and Twilio only; authenticate internal/cron/admin send callers through `_shared/email-auth.ts`, because public order identifiers must not authorize mail dispatch or recipient overrides.
 - Hourly schedules run only `tracking-status-update` and `delivery-simulation-cron`; no PIX reminders, no test orders, because the owner allows only creation, transit, absence and refund mail.
-- PIX-generated mail is dispatched after PIX persistence; reminders use pix_generated_at (legacy created_at only with an existing PIX), conditional expiring claims and a last-minute unpaid recheck, because five minutes must start at code generation and concurrent sends must not double-charge attention.
+- PIX reminders are off (410); if revived, time them from pix_generated_at with expiring claims and an unpaid recheck, because five minutes start at code generation.
 - Tracking email deduplicates by milestone key rather than a once-ever stamp and includes confirmed delivery, because customers need subsequent progress without repeated identical updates.
 - One-off status broadcasts use a fixed campaign cutoff, expiring per-order claims and a separate sent marker; include paid purchases and paid-origin refunds, because normal milestone emails must not suppress the requested historical update.
 - Email sends use `_shared/email-headers.ts`: transactional mail has no list unsubscribe, reminders keep mailto opt-out without RFC 8058 one-click until a real HTTPS POST endpoint exists, because tracking URLs and mailto cannot implement one-click unsubscribe.
@@ -38,3 +38,5 @@
 
 - Detect and label five-print kits from persisted tail `colors`, accepting past sets to preserve history; flash kits via `flashKitsFor`.
 - Mangofy/Flow webhooks re-read the charge via provider API before forwarding to `veopag-webhook`; postbacks are unsigned.
+
+- Host routing: only `src/lib/host.ts` (`hostKind`) and the route tables in `src/App.tsx`; link with `consumerHomePath()`/`adminPath()`, never literal paths, because one build serves consumer domain, `painel.` and preview.

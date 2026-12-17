@@ -6,6 +6,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import ScrollToTop from "./components/ScrollToTop";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
+import { PanelHome, RedirectKeepingQuery } from "./components/HostRoutes";
+import { hostKind, type HostKind } from "./lib/host";
 
 // A home é a única página carregada de imediato: é a que o anúncio abre e a
 // que define a primeira impressão no celular. Todas as outras viram pedaços
@@ -63,27 +65,52 @@ const RouteFallback = () => <div className="min-h-screen bg-background" aria-bus
 // A loja de guarda-chuva saiu do ar: este projeto é a plataforma de rastreio.
 // As telas antigas (checkout, PIX, obrigado, painel de vendas) permanecem no
 // código, sem rota.
-const AppRoutes = () => (
+const home = <Navigate to="/" replace />;
+
+/** Rotas públicas iguais em todos os endereços. */
+const sharedRoutes = (
+  <>
+    <Route path="/docs" element={<Docs />} />
+    <Route path="/rastreio" element={<Rastreio />} />
+    <Route path="/rastreio/:code" element={<Rastreio />} />
+    <Route path="/reembolso" element={<Reembolso />} />
+    <Route path="/reembolso/:code" element={<Reembolso />} />
+    {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+    <Route path="*" element={<NotFound />} />
+  </>
+);
+
+/** Rotas por domínio; quem decide o tipo do endereço é só src/lib/host.ts. */
+export const AppRoutes = ({ host = hostKind() }: { host?: HostKind }) => (
   <Suspense fallback={<RouteFallback />}>
-    <Routes>
-      {/* Sem página de apresentação: o site abre direto na tela de entrar da equipe. */}
-      <Route path="/" element={<Auth />} />
-      <Route path="/login" element={<Navigate to="/" replace />} />
-      {/* Sem cadastro público nem painel do seller: as contas são emitidas pelo administrador. */}
-      <Route path="/cadastro" element={<Navigate to="/" replace />} />
-      <Route path="/app" element={<Navigate to="/" replace />} />
-      <Route path="/paineladmin" element={<AdminPanel />} />
-      <Route path="/painel" element={<Navigate to="/paineladmin" replace />} />
-      {/* Página dos consumidores: apresentação da ConX e entrada do rastreio. */}
-      <Route path="/consumidor" element={<Consumidor />} />
-      <Route path="/docs" element={<Docs />} />
-      <Route path="/rastreio" element={<Rastreio />} />
-      <Route path="/rastreio/:code" element={<Rastreio />} />
-      <Route path="/reembolso" element={<Reembolso />} />
-      <Route path="/reembolso/:code" element={<Reembolso />} />
-      {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    {host === "panel" ? (
+      <Routes>
+        {/* painel.<domínio>: login e painel na própria "/", sem trocar a URL. */}
+        <Route path="/" element={<PanelHome Login={Auth} Panel={AdminPanel} fallback={<RouteFallback />} />} />
+        <Route path="/paineladmin" element={<RedirectKeepingQuery to="/" />} />
+        <Route path="/painel" element={<RedirectKeepingQuery to="/" />} />
+        {["/login", "/cadastro", "/app", "/consumidor"].map((path) => <Route key={path} path={path} element={home} />)}
+        {sharedRoutes}
+      </Routes>
+    ) : host === "consumer" ? (
+      <Routes>
+        {/* Domínio principal: "/" é a página do consumidor; login e painel não existem aqui. */}
+        <Route path="/" element={<Consumidor />} />
+        <Route path="/consumidor" element={<RedirectKeepingQuery to="/" />} />
+        {["/login", "/cadastro", "/app", "/paineladmin", "/painel"].map((path) => <Route key={path} path={path} element={home} />)}
+        {sharedRoutes}
+      </Routes>
+    ) : (
+      <Routes>
+        {/* Lovable e localhost: comportamento de teste, com a tela de entrar em "/". */}
+        <Route path="/" element={<Auth />} />
+        {["/login", "/cadastro", "/app"].map((path) => <Route key={path} path={path} element={home} />)}
+        <Route path="/paineladmin" element={<AdminPanel />} />
+        <Route path="/painel" element={<Navigate to="/paineladmin" replace />} />
+        <Route path="/consumidor" element={<Consumidor />} />
+        {sharedRoutes}
+      </Routes>
+    )}
   </Suspense>
 );
 

@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PlatformShell } from "@/components/platform/PlatformShell";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { adminPath } from "@/lib/host";
 import { useAdminData } from "@/lib/adminData";
 import { OverviewSection } from "@/components/admin-panel/OverviewSection";
 import { RefundsSection } from "@/components/admin-panel/RefundsSection";
@@ -23,7 +24,12 @@ type Key = (typeof NAV)[number]["key"];
 
 type Gate = { state: "loading" } | { state: "denied" } | { state: "ok"; email: string; userId: string };
 
-const AdminPanel = () => {
+export interface AdminPanelProps {
+  /** No subdomínio do painel o login aparece na mesma URL: avisa em vez de navegar. */
+  onSignedOut?: () => void;
+}
+
+const AdminPanel = ({ onSignedOut }: AdminPanelProps) => {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab = (NAV.find((n) => n.key === params.get("s"))?.key ?? "overview") as Key;
@@ -32,6 +38,9 @@ const AdminPanel = () => {
   const query = useAdminData(gate.state === "ok" ? gate.userId : null);
 
   useEffect(() => { document.title = "Admin — conX API"; }, []);
+
+  /** Sem sessão: volta para a tela de entrar (mesma URL no subdomínio do painel). */
+  const leave = () => { if (onSignedOut) onSignedOut(); else navigate("/", { replace: true }); };
 
   // Guarda: precisa de sessão e papel admin (verificado no banco).
   useEffect(() => {
@@ -46,7 +55,7 @@ const AdminPanel = () => {
       if (!user) {
         void queryClient.cancelQueries({ queryKey: ["admin-data"] });
         queryClient.removeQueries({ queryKey: ["admin-data"] });
-        navigate("/", { replace: true }); return;
+        leave(); return;
       }
       const { data: role, error } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
       if (alive && current === generation) setGate(role && !error ? { state: "ok", email: user.email ?? "", userId: user.id } : { state: "denied" });
@@ -61,7 +70,7 @@ const AdminPanel = () => {
     return () => { alive = false; generation++; subscription.unsubscribe(); };
   }, [navigate, queryClient]);
 
-  const signOut = async () => { await supabase.auth.signOut(); navigate("/", { replace: true }); };
+  const signOut = async () => { await supabase.auth.signOut(); leave(); };
 
   if (gate.state !== "ok") {
     return (
@@ -70,7 +79,9 @@ const AdminPanel = () => {
           <>
             <ShieldAlert className="h-10 w-10 text-destructive" />
             <p className="font-pro text-lg font-bold">Acesso restrito a administradores</p>
-            <Link to="/" className="text-sm font-bold text-primary hover:underline">Voltar para a entrada</Link>
+            {onSignedOut
+              ? <button type="button" onClick={() => void signOut()} className="text-sm font-bold text-primary hover:underline">Voltar para a entrada</button>
+              : <Link to="/" className="text-sm font-bold text-primary hover:underline">Voltar para a entrada</Link>}
           </>
         )}
       </div>
@@ -81,7 +92,7 @@ const AdminPanel = () => {
   const d = query.data;
 
   return (
-    <PlatformShell admin active={tab} accountName={gate.email} onSignOut={signOut} items={NAV.map((n) => ({key: n.key, title: n.label, to: `/paineladmin?s=${n.key}`, Icon: n.Icon}))}>
+    <PlatformShell admin active={tab} accountName={gate.email} onSignOut={signOut} items={NAV.map((n) => ({key: n.key, title: n.label, to: `${adminPath()}?s=${n.key}`, Icon: n.Icon}))}>
       <div className="min-w-0">
         <header className="flex items-center justify-between gap-3 border-b border-border pb-5">
           <div>

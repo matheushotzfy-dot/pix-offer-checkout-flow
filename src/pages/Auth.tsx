@@ -3,15 +3,21 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { adminPath } from "@/lib/host";
 import { Button } from "@/components/ui/button";
 import { BrandMark, BrandName } from "@/components/brand/BrandLogo";
 
-export interface AuthProps { /** Mantido por compatibilidade: só existe a tela de entrar. */ mode?: "login" }
+export interface AuthProps {
+  /** Mantido por compatibilidade: só existe a tela de entrar. */
+  mode?: "login";
+  /** No subdomínio do painel o login e o painel dividem a mesma URL: avisa em vez de navegar. */
+  onSignedIn?: () => void;
+}
 
 const input = "h-12 w-full rounded-xl border border-input bg-background pl-10 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Tela de entrada da equipe: é a página inicial do site. */
-const Auth = (_props: AuthProps) => {
+const Auth = ({ onSignedIn }: AuthProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [email, setEmail] = useState("");
@@ -29,7 +35,7 @@ const Auth = (_props: AuthProps) => {
       toast({ title: "Acesso restrito à equipe", description: "Esta conta não é de administrador.", variant: "destructive" });
       return;
     }
-    navigate("/paineladmin", { replace: true });
+    if (onSignedIn) onSignedIn(); else navigate(adminPath(), { replace: true });
   };
 
   // Quem já está conectado vai direto ao painel.

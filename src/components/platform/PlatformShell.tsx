@@ -1,4 +1,5 @@
 import { DOCS_URL } from "@/lib/docsHost";
+import { adminPath } from "@/lib/host";
 import { forwardRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, BookOpen, ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, UserRound, X, type LucideIcon } from "lucide-react";
@@ -30,7 +31,7 @@ export function PlatformShell({ children, active = "overview", accountName, onSi
         <div className="flex min-w-0 items-center gap-3">
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={() => { setCollapsed(false); setMenuOpen(!menuOpen); }}>{menuOpen ? <X /> : <Menu />}</Button>
           <Button variant="ghost" size="icon" className="hidden lg:inline-flex" aria-label={collapsed ? "Expandir menu" : "Recolher menu"} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}</Button>
-          <Link to="/paineladmin" className="flex items-center gap-2.5"><BrandMark /><BrandName className="text-lg sm:text-xl" /></Link>
+          <Link to={adminPath()} className="flex items-center gap-2.5"><BrandMark /><BrandName className="text-lg sm:text-xl" /></Link>
           {admin && <span className="hidden border-l border-border pl-4 text-xs font-semibold text-muted-foreground sm:block">ADMINISTRADOR</span>}
         </div>
         <div className="flex min-w-0 items-center gap-2 sm:gap-4">

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { teamAreaHref } from "@/lib/host";
 import { ConsumerBrand } from "./ConsumerBrand";
 import { consumerHeading } from "./ConsumerSections";
 import { TrackSearchForm } from "./TrackSearchForm";
@@ -20,6 +21,7 @@ export function FinalCta() {
 }
 
 export function ConsumerFooter() {
+  const team = teamAreaHref();
   return (
     <footer className="public-dark pb-24 md:pb-0">
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
@@ -37,7 +39,7 @@ export function ConsumerFooter() {
           <h2 className="mb-1 font-pro text-xs font-bold text-foreground">CONX BRASIL EXPRESS</h2>
           <a href="#operacao" className={col}>Nossa operação</a>
           <a href="#etapas" className={col}>Etapas da entrega</a>
-          <Link to="/" className={col}>Área da equipe</Link>
+          {team.external ? <a href={team.href} className={col}>Área da equipe</a> : <Link to={team.href} className={col}>Área da equipe</Link>}
         </nav>
       </div>
       <p className="border-t border-border px-4 py-5 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} ConX Brasil Express. Rastreio de compras e reembolsos.</p>

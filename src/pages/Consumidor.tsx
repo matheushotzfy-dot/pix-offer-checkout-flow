@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { consumerHomePath } from "@/lib/host";
 import { ConsumerFaq, CONSUMER_FAQ } from "@/components/consumer/ConsumerFaq";
 import { ConsumerFooter, FinalCta } from "@/components/consumer/ConsumerFooter";
 import { ConsumerHeader } from "@/components/consumer/ConsumerHeader";
@@ -31,7 +32,7 @@ const Consumidor = () => {
     script.textContent = FAQ_JSON_LD;
     const canonical = document.createElement("link");
     canonical.rel = "canonical";
-    canonical.href = `${window.location.origin}/consumidor`;
+    canonical.href = `${window.location.origin}${consumerHomePath()}`;
     document.head.append(script, canonical);
     return () => { script.remove(); canonical.remove(); if (previous !== null) meta?.setAttribute("content", previous); };
   }, []);
