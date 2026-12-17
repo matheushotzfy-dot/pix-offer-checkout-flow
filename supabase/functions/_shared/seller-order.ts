@@ -127,7 +127,7 @@ export function parseSellerOrder(input: unknown): SellerOrderResult {
     const desc = typeof descRaw === "string" ? cleanText(descRaw) : "";
     if (desc.length > 500) problems.push([`${prefix}${keys.desc}`, "inválido (máx. 500 caracteres)"]);
     const itemAmount = src.amount_cents === undefined || src.amount_cents === null || prefix === "" ? null : int(src.amount_cents);
-    if (prefix !== "" && src.amount_cents !== undefined && src.amount_cents !== null && (itemAmount === null || itemAmount > 100_000_000)) {
+    if (prefix !== "" && src.amount_cents !== undefined && src.amount_cents !== null && (itemAmount === null || itemAmount < 0 || itemAmount > 100_000_000)) {
       problems.push([`${prefix}amount_cents`, "inválido (centavos, inteiro)"]);
     }
     items.push({

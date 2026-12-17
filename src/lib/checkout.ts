@@ -39,7 +39,7 @@ export const checkoutSchema = z.object({
   address_city: z.string().trim().min(2, "Informe a cidade").max(80),
   // UF is helpful for delivery, but must not block a customer from buying.
   address_state: z.string().optional().transform(normalizeBrazilState),
-  shipping_method: z.enum(["pac", "sedex"], { required_error: "Escolha o frete" }),
+  shipping_method: z.enum(["pac", "sedex"], { error: "Escolha o frete" }),
 });
 
 export type CheckoutFormValues = z.infer<typeof checkoutSchema>;

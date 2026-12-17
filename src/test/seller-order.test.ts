@@ -47,6 +47,14 @@ describe("pedido enviado pelo checkout do vendedor", () => {
     expect(r.order.items.map((i) => [i.name, i.quantity])).toEqual([["Camiseta", 1], ["Boné", 3]]);
   });
 
+  it("recusa preço unitário negativo sem rejeitar item gratuito", () => {
+    const item = { name: "Camiseta", image_url: "https://loja.example/c.jpg", quantity: 1 };
+    const invalid = parseSellerOrder({ ...base, items: [{ ...item, amount_cents: -1 }] });
+    expect(invalid.ok).toBe(false);
+    if (invalid.ok === false) expect(invalid.invalid_fields).toContain("items.0.amount_cents");
+    expect(parseSellerOrder({ ...base, items: [{ ...item, amount_cents: 0 }] }).ok).toBe(true);
+  });
+
   it("recusa campos obrigatórios ausentes e lista cada um", () => {
     const r = parseSellerOrder({ product_name: "X" });
     expect(r.ok).toBe(false);

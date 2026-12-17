@@ -1,5 +1,15 @@
 # Roadmap
 
+## Nova verificação (17/12/2026)
+- [x] Verificação básica de segurança sem apontamentos ativos
+- [x] Bibliotecas de produção atualizadas; scanner sem vulnerabilidades conhecidas em 53 dependências
+- [x] Páginas públicas e 5 abas do painel conferidas em 1280/390/320 px; calendário, formulário e painel sem sessão conferidos
+- [x] Preço unitário negativo recusado na entrada dos envios; correção instalada e teste reprodutor preservado
+- [x] 267 testes em 44 arquivos aprovados; compilação sem erros; chamadas sem autorização recusadas em track-ingest e emissão administrativa de reembolso
+- [ ] Atualização das ferramentas de desenvolvimento (27 alertas na auditoria completa, incluindo Vite/Vitest) — requer avaliar migrações de versão principal; não confundir com as 53 dependências de produção já verificadas
+- [ ] Proteger cadastro de nova chave PIX contra terceiros que conhecem o CPF — aguarda escolha do dono entre aprovação no painel e link original
+- [ ] Nova verificação profunda — em andamento; aguarda resultado
+
 ## Só login, usuários mais completos e teste de carga (16/12/2026, noite)
 - [x] Página de apresentação removida; o site abre na tela de entrar com a logo — conferido em 1280, 390 e 320px
 - [x] Usuários e "Emitir novo usuário" redesenhados; ficha do usuário com números, produtos mais enviados, envios com foto, chave e requisições — conferido logado com usuário de teste temporário
