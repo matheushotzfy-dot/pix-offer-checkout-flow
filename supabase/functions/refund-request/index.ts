@@ -90,7 +90,13 @@ Deno.serve(async req => {
           const known = ["Reembolso já emitido", "Pedido não disponível para reembolso", "Pedido não encontrado"].find((m) => error?.message?.includes(m));
           return json({ error: known ? `${known}.` : "Não foi possível emitir o reembolso. Atualize a lista e tente de novo." }, 409);
         }
-        return json({ ok: true, request_id: request.id, email_sent: false });
+        const { data: order } = await db.from("orders").select(`${columns},customer_email,access_token`).eq("id", request.order_id).single();
+        let emailSent = Boolean(request.email_sent_at);
+        if (order && !emailSent) {
+          emailSent = await sendRefundEmail(order, request);
+          if (emailSent) await db.from("refund_requests").update({ email_sent_at: new Date().toISOString() }).eq("id", request.id);
+        }
+        return json({ ok: true, request_id: request.id, email_sent: emailSent });
       }
       if (body.action === "approve") {
         const { data: request, error } = await db.rpc("approve_refund_intake", { p_intake_id: body.intake_id, p_admin_id: auth.user.id });

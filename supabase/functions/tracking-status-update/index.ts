@@ -2,11 +2,10 @@ import { emailLayout, emailOrderLinks, emailProduct, emailTheme } from "../_shar
 import { authorizeEmailRequest } from "../_shared/email-auth.ts";
 import { sendSiteEmail } from "../_shared/site-email.ts";
 import { emailHeaders } from "../_shared/email-headers.ts";
-import { shouldNotifyTrackingStep } from "../_shared/tracking-email-rules.ts";
+import { shouldNotifyTrackingStep, trackingNotificationKey } from "../_shared/tracking-email-rules.ts";
 // Edge function: tracking-status-update
-// Envia UM único e-mail por pedido pago informando o STATUS REAL E ATUAL da encomenda,
-// exatamente igual ao que o cliente vê em /rastreio/<codigo> (mesma linha do tempo).
-// Idempotente via orders.tracking_status_email_sent_at → nunca reenvia (evita spam).
+// Envia somente a entrada em trânsito; as demais movimentações ficam no rastreio.
+// O marcador transit deduplica coleta e paradas regionais como um único aviso.
 //
 // Uso:
 //   POST { since?: "2026-08-15", limit?: 200, dry_run?: true, order_id? }
@@ -90,11 +89,13 @@ function buildEmail(order: any, trackingCode: string) {
        </div>`
     : "";
 
-  const subject = `Pedido ${trackingCode}: ${current.title} — acompanhe o rastreio`;
+  const notificationKey = trackingNotificationKey(current.key);
+  const title = notificationKey ? "Pedido em trânsito" : current.title;
+  const subject = `Pedido ${trackingCode}: ${title} — acompanhe o rastreio`;
 
   const links = emailOrderLinks(String(order.id), String(order.access_token ?? ""), trackingCode);
   const html = emailLayout({
-    title: current.title, eyebrow: "Atualização do seu pedido", tone: order.delivered_at ? "success" : "info",
+    title, eyebrow: "Atualização do seu pedido", tone: order.delivered_at ? "success" : "info",
     preview: `${current.title} · ${current.detail}`, code: trackingCode,
     trackingUrl: trackingUrl, refundUrl: links.refund,
     body: `<p style="margin:0 0 14px;font-size:15px;line-height:1.8;"><strong>${esc(first)}</strong>, este é o status atual do seu pedido.</p>
@@ -103,7 +104,7 @@ function buildEmail(order: any, trackingCode: string) {
       ${nextBlock}${arrivalBlock}${emailProduct(order)}`,
   });
 
-  return { subject, html, currentTitle: current.title, currentKey: current.key };
+  return { subject, html, currentTitle: title, currentKey: notificationKey ?? current.key };
 }
 
 function jsonResponse(body: unknown, status = 200) {
@@ -142,18 +143,16 @@ Deno.serve(async (req) => {
   let body: { since?: string; limit?: number; dry_run?: boolean; order_id?: string } = {};
   if (req.method === "POST") { try { body = await req.json(); } catch { /* vazio */ } }
 
-  // Modo teste/preview de um pedido específico — não marca o pedido.
+  // Preview never sends. Real manual calls use the same rules and claims as scheduled calls.
   if (body.order_id) {
     const { data: one } = await supabase.from("orders").select(SELECT_COLS).eq("id", body.order_id).maybeSingle();
     if (!one) return jsonResponse({ error: "order not found" }, 404);
     const code = String(one.id).slice(0, 8).toUpperCase();
     const mail = buildEmail(one, code);
     if (body.dry_run) return jsonResponse({ ok: true, dry_run: true, code, subject: mail.subject, status: mail.currentTitle, html: mail.html });
-    // O aviso só vai ao e-mail gravado no pedido: nenhum chamador escolhe outro destinatário.
     if (one.is_test) return jsonResponse({ ok: true, skipped: "test_order" });
     if (one.status !== "paid") return jsonResponse({ ok: true, skipped: "not_paid" });
-    const ok = await sendEmail(one, mail.subject, mail.html);
-    return jsonResponse({ ok, manual: true, code, status: mail.currentTitle, sent_to: one.customer_email });
+    if (!shouldNotifyTrackingStep(mail.currentKey, one.tracking_status_email_key)) return jsonResponse({ ok: true, skipped: "event_disabled_or_already_sent" });
   }
 
   const limit = Math.min(Number(body.limit ?? 100), 300);
@@ -170,6 +169,7 @@ Deno.serve(async (req) => {
     .neq("postsell_spray", true)
     .order("created_at", { ascending: true });
     if (body.since) query = query.gte("created_at", `${body.since}T00:00:00Z`);
+    if (body.order_id) query = query.eq("id", body.order_id);
     return query.range(offset, offset + 999);
   };
   const first = await candidates(0);

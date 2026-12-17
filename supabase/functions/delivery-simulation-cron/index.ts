@@ -5,13 +5,10 @@ import { canIssueAbsenceRefund, wallClockInstant } from "../_shared/delivery-sta
 import { refundDeadline } from "../_shared/refund-deadline.ts";
 import { sendRefundEmail } from "../_shared/refund-email.ts";
 import { emailHeaders } from "../_shared/email-headers.ts";
+import { shouldNotifyAbsence } from "../_shared/tracking-email-rules.ts";
 // Edge function: delivery-simulation-cron
-// Sends 3 simulated delivery emails per paid order, matching the /rastreio timeline:
-//   1) arrival in destination city
-//   2) first delivery attempt failed
-//   3) 3rd attempt failed -> refund in 10 business days
+// Sends absence notices and retries actual issued refunds; city arrival stays on the website.
 // Idempotent via orders.delivery_*_email_sent_at columns.
-// Scheduled via pg_cron every 30 minutes.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.104.0";
 
 const corsHeaders = {
@@ -134,16 +131,15 @@ Deno.serve(async (req) => {
     const stage = manual.stage ?? "arrival";
     const t = stage === "failed" || stage === "failed2" ? tplFailed(one, code, stage === "failed2" ? 2 : 1) : stage === "refund" ? tplRefund(one, code) : tplArrival(one, code);
     if (manual.dry_run) return jsonResponse({ ok: true, dry_run: true, subject: t.subject, html: t.html, delivered: Boolean(one.delivered_at) });
-    if (one.delivered_at) return jsonResponse({ ok: true, skipped: "delivered" });
     if (one.is_test) return jsonResponse({ ok: true, skipped: "test_order" });
-    if (!one.customer_email) return jsonResponse({ error: "no email" }, 400);
-    if (!TWILIO_ENABLED) return jsonResponse({ ok: true, skipped: "email_disabled" });
-    const ok = await sendEmail(one, t.subject, t.html, `delivery_${stage}_manual`);
-    return jsonResponse({ ok, manual: true, stage });
+    if (!["failed", "failed2", "refund"].includes(stage)) return jsonResponse({ ok: true, skipped: "event_disabled" });
+    // The regular path below rechecks dates, sent markers and persisted refunds.
+    // Never send the preview refund template as proof of a real issued refund.
   }
 
 
-  const candidateQuery = (offset: number) => supabase
+  const candidateQuery = (offset: number) => {
+    let query = supabase
     .from("orders")
     .select("id, access_token, delivered_at, is_test, colors, items, store_id, upsell_kit_flash, offer_type, quantity, upsell_bottle, upsell_kit, upsell_spray, brush_units, brush_cents, brush_mode, postsell_kit, postsell_spray, parent_order_id, amount_cents, customer_name, customer_email, address_street, address_number, address_neighborhood, address_city, address_state, cep, created_at, purchase_event_sent_at, delivery_arrival_email_sent_at, delivery_failed_email_sent_at, delivery_second_failed_email_sent_at, delivery_refund_email_sent_at")
     .eq("status", "paid")
@@ -155,8 +151,10 @@ Deno.serve(async (req) => {
     .is("parent_order_id", null)
     .neq("postsell_kit", true)
     .neq("postsell_spray", true)
-    .order("created_at", { ascending: true })
-    .range(offset, offset + 999);
+    .order("created_at", { ascending: true });
+    if (manual.order_id) query = query.eq("id", manual.order_id);
+    return query.range(offset, offset + 999);
+  };
 
   const first = await candidateQuery(0);
   if (first.error) return jsonResponse({ error: "query failed", details: first.error.message }, 500);
@@ -196,15 +194,13 @@ Deno.serve(async (req) => {
       field = "delivery_second_failed_email_sent_at"; template = tplFailed(o, code, 2);
     } else if (nowBH >= m.attempt1Fail && nowBH < m.attempt2Fail && !o.delivery_failed_email_sent_at) {
       field = "delivery_failed_email_sent_at"; template = tplFailed(o, code, 1);
-    } else if (nowBH >= m.arrivalAtCity && nowBH < m.attempt1Fail && !o.delivery_arrival_email_sent_at) {
-      field = "delivery_arrival_email_sent_at"; template = tplArrival(o, code);
     }
     if (!field || !template) continue;
     if (arrivalSent + failedSent + secondFailedSent >= limit) continue;
     // Recheck only due notices: querying every future order exhausted the HTTP deadline.
     const { data: current, error: currentError } = await supabase.from("orders").select("status,delivered_at").eq("id", o.id).single();
     if (currentError) { errors++; continue; }
-    if (current.status !== "paid" || current.delivered_at) continue;
+    if (!shouldNotifyAbsence(current.status, current.delivered_at)) continue;
     const ok = await sendEmail(o, template.subject, template.html, field);
     if (!ok) { errors++; continue; }
     const { error: updateError } = await supabase.from("orders").update({ [field]: now.toISOString() }).eq("id", o.id).eq("status", "paid").is("delivered_at", null);
@@ -215,14 +211,17 @@ Deno.serve(async (req) => {
   }
   // Retry the exact per-transaction refund notice, independently of canceled payment status.
   if (!manual.dry_run && TWILIO_ENABLED) {
-    const { data: pending, error: retryError } = await supabase.from("refund_requests")
+    let retryQuery = supabase.from("refund_requests")
       .select("id,order_id,previous_status,deadline_at,orders!inner(*)")
       .is("email_sent_at", null)
       .eq("orders.is_test", false).order("created_at", { ascending: true }).limit(limit);
+    if (manual.order_id) retryQuery = retryQuery.eq("order_id", manual.order_id);
+    const { data: pending, error: retryError } = await retryQuery;
     if (retryError) errors++;
     for (const request of pending ?? []) {
       const order = Array.isArray(request.orders) ? request.orders[0] : request.orders;
-      if (!order || order.delivered_at || order.status !== "canceled") continue;
+      // Admins may issue a refund even after delivery; that notice must still be retried.
+      if (!order || order.status !== "canceled") continue;
       const ok = await sendRefundEmail(order, request);
       if (!ok) { errors++; continue; }
       const { error } = await supabase.from("refund_requests").update({ email_sent_at: now.toISOString() }).eq("id", request.id);

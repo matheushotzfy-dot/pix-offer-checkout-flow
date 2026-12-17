@@ -1,5 +1,10 @@
 # Roadmap
 
+## Avisos essenciais (17/12/2026)
+- [x] Limitar avisos a pedido criado, trânsito (um único aviso), ausência sem entrega confirmada e reembolso realmente emitido; rastreio e prazos preservados
+- [x] 273 testes aprovados; rotinas de rastreio, ausência e reembolso instaladas; chamadas sem autorização recusadas; nenhum e-mail real enviado nesta revisão
+- [ ] Ativar agendamento dos avisos de trânsito, ausência e reembolso — aguarda decisão do dono; não disparar mensagens nesta revisão
+
 ## Nova verificação (17/12/2026)
 - [x] Verificação básica de segurança sem apontamentos ativos
 - [x] Bibliotecas de produção atualizadas; scanner sem vulnerabilidades conhecidas em 53 dependências
