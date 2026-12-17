@@ -340,3 +340,8 @@
 - [x] Nova página /consumidor profissional (azul, por decisão do dono em 17/12): busca por CPF ou código, botão de reembolso, barra fixa no celular.
 
 - [x] /consumidor com mais cara de transportadora (pedido do dono em 17/12): abertura com a foto do caminhão em tela cheia, faixa de serviços, fotos de operação.
+
+## VPS e migração do backend (17/12/2026 06:55)
+- [x] Site pronto para a VPS: fotos em public/conx, `bun run build:vps`, deploy/nginx.conf.example e deploy/README.md
+- [x] Export da estrutura do banco em supabase/export/schema.sql (27 tabelas, 64 funções, 59 policies, 9 triggers); rodado 2x num Postgres 15 vazio
+- [ ] Segredo PUBLIC_SITE_URL = https://conxrastreiosbrasil.com — aguarda o dono (Project Settings → Secrets)
