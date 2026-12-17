@@ -42,25 +42,23 @@ export default function Docs() {
           </Section>
 
           <Section id="enderecos" title="Endereços">
-            <div className="overflow-x-auto">
-              <table className="min-w-[560px] w-full text-left text-xs">
-                <tbody>
-                  {[
-                    ["Envio de pedidos (API)", ENDPOINT],
-                    ["Rastreio do cliente", `${TRACKING_ORIGIN}/rastreio/CODIGO`],
-                    ["Reembolso do cliente", `${TRACKING_ORIGIN}/reembolso/CODIGO`],
-                    ["Busca por CPF ou código", `${TRACKING_ORIGIN}/`],
-                    ["Esta documentação", DOCS_URL.startsWith("http") ? DOCS_URL : `${TRACKING_ORIGIN}${DOCS_URL}`],
-                  ].map(([label, url]) => (
-                    <tr key={label} className="border-t border-border first:border-t-0">
-                      <td className="py-2.5 pr-4 font-medium text-foreground">{label}</td>
-                      <td className="py-2.5 font-mono text-muted-foreground break-all">{url}</td>
-                      <td className="py-2.5 pl-2 text-right"><CopyButton value={url} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className="divide-y divide-border text-xs">
+              {[
+                ["Envio de pedidos (API)", ENDPOINT],
+                ["Rastreio do cliente", `${TRACKING_ORIGIN}/rastreio/CODIGO`],
+                ["Reembolso do cliente", `${TRACKING_ORIGIN}/reembolso/CODIGO`],
+                ["Busca por CPF ou código", `${TRACKING_ORIGIN}/`],
+                ["Esta documentação", DOCS_URL.startsWith("http") ? DOCS_URL : `${TRACKING_ORIGIN}${DOCS_URL}`],
+              ].map(([label, url]) => (
+                <li key={label} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:gap-4">
+                  <span className="font-medium text-foreground sm:w-44 sm:shrink-0">{label}</span>
+                  <span className="flex min-w-0 flex-1 items-center gap-2">
+                    <code className="min-w-0 flex-1 break-all font-mono text-muted-foreground">{url}</code>
+                    <CopyButton value={url} />
+                  </span>
+                </li>
+              ))}
+            </ul>
             <p className="text-sm text-muted-foreground">Todos os endereços usam HTTPS. Não há ambiente separado de testes: use pedidos de teste com e-mail terminado em <code className="font-mono text-xs">.invalid</code>, que não recebem mensagens.</p>
           </Section>
 
