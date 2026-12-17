@@ -1,4 +1,5 @@
 import { BookOpen, KeyRound } from "lucide-react";
+import { TRACKING_ORIGIN } from "@/lib/serviceUrls";
 import { CopyButton } from "@/components/docs/DocsWidgets";
 
 export interface UserCredentialsProps { name: string; apiKey: string }
@@ -26,11 +27,10 @@ const Line = ({ label, value, Icon }: { label: string; value: string; Icon: type
 );
 
 export const UserCredentials = ({ name, apiKey }: UserCredentialsProps) => {
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
   return (
     <div className="space-y-3">
       <Line label="Chave de API" value={apiKey} Icon={KeyRound} />
-      <Line label="Documentação" value={`${origin}/docs`} Icon={BookOpen} />
+      <Line label="Documentação" value={`${TRACKING_ORIGIN}/docs`} Icon={BookOpen} />
       <div className="flex flex-col gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">Mensagem pronta para mandar ao seller, com a chave e a documentação.</p>
         <CopyButton value={credentialsMessage(name, apiKey, origin)} label="Copiar tudo" />

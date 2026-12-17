@@ -31,12 +31,37 @@ export const consumerHomePath = (kind: HostKind = hostKind()): string => (kind =
 /** Onde fica o painel administrativo neste endereço. */
 export const adminPath = (kind: HostKind = hostKind()): string => (kind === "panel" ? "/" : "/paineladmin");
 
+/** Endereços de produção: o site roda numa VPS própria, fora do Lovable. */
+export const PUBLIC_SITE_URL = "https://conxrastreiosbrasil.com";
+export const ADMIN_URL = "https://painel.conxrastreiosbrasil.com";
+/** Proxy na VPS que repassa para o backend: `${PUBLIC_API_URL}/functions/v1/<função>`. */
+export const PUBLIC_API_URL = "https://api.conxrastreiosbrasil.com";
+
+const trimSlash = (value: string): string => value.replace(/\/+$/, "");
+const isPreview = (hostname?: string): boolean => hostKind(hostname) === "preview";
+/** Endereço direto do backend: usado nos testes e aceito de quem integrou antes do domínio próprio. */
+export const LEGACY_API_URL = trimSlash(String(import.meta.env.VITE_SUPABASE_URL ?? ""));
+
+/** Site do consumidor: em teste é o próprio endereço aberto; em produção, sempre o domínio principal (nunca o do painel). */
+export function siteOrigin(hostname?: string): string {
+  return isPreview(hostname) && typeof window !== "undefined" ? window.location.origin : PUBLIC_SITE_URL;
+}
+
+/** Painel administrativo: em teste é o próprio endereço aberto. */
+export function adminOrigin(hostname?: string): string {
+  return isPreview(hostname) && typeof window !== "undefined" ? window.location.origin : ADMIN_URL;
+}
+
+/** Endereço público da API mostrado em documentação e links de integração. */
+export function apiOrigin(hostname?: string): string {
+  return isPreview(hostname) && LEGACY_API_URL ? LEGACY_API_URL : PUBLIC_API_URL;
+}
+
 /**
  * Link "Área da equipe". No domínio do consumidor o login não existe, então o
- * link sai para o subdomínio do painel; nos demais é a entrada local.
+ * link sai para o painel; nos demais é a entrada local.
  */
 export function teamAreaHref(hostname: string = currentHostname()): { href: string; external: boolean } {
   if (hostKind(hostname) !== "consumer") return { href: "/", external: false };
-  const bare = hostname.trim().toLowerCase().replace(/^www\./, "");
-  return { href: `https://${PANEL_PREFIX}${bare}/`, external: true };
+  return { href: `${ADMIN_URL}/`, external: true };
 }

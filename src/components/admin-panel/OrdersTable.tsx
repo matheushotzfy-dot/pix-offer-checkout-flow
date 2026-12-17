@@ -1,4 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
+import { TRACKING_ORIGIN } from "@/lib/serviceUrls";
 import { CopyButton } from "@/components/docs/DocsWidgets";
 import { DeliveryConfirmation } from "@/components/admin/DeliveryConfirmation";
 import { formatBRL, formatDateTime, formatInt, type AdminShipment, type ShipmentItem } from "@/lib/adminData";
@@ -27,7 +28,7 @@ const Shipment = ({ s, storeName }: { s: AdminShipment; storeName?: (id: string)
   return (
     <li className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-muted/40 px-4 py-2.5">
-        <a href={`/rastreio/${s.tracking_code}`} target="_blank" rel="noreferrer" className="font-mono text-sm font-extrabold tracking-wide text-primary hover:underline">{s.tracking_code}</a>
+        <a href={`${TRACKING_ORIGIN}/rastreio/${s.tracking_code}`} target="_blank" rel="noreferrer" className="font-mono text-sm font-extrabold tracking-wide text-primary hover:underline">{s.tracking_code}</a>
         <CopyButton value={s.tracking_code} label={`Copiar código ${s.tracking_code}`} />
         <StatusPill status={s.status} />
         <span className="ml-auto text-xs text-muted-foreground">Recebido em {formatDateTime(s.created_at)}</span>

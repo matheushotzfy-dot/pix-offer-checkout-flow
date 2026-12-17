@@ -3,6 +3,7 @@ import {
   Body, Container, Head, Heading, Html, Preview, Section, Text, Button, Hr, Img,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
+import { SITE_URL } from '../shipping-brand.ts'
 
 interface Props {
   firstName?: string
@@ -24,7 +25,7 @@ const Email = ({
   productTitle = 'Vivenpro · Guarda-chuva dobrável',
   quantity = 1,
   amount = 'R$ 24,99',
-  productImage = 'https://id-preview--01134d11-b9a3-4fe4-b17d-7c9e70b1ca9b.lovable.app/email/kit-1.jpg',
+  productImage = `${SITE_URL}/email/kit-1.jpg`,
   address = '',
 }: Props) => (
   <Html lang="pt-BR">
@@ -93,8 +94,8 @@ export const template = {
   previewData: {
     firstName: 'Maria',
     trackingCode: 'ABC12345',
-    trackingUrl: 'https://id-preview--01134d11-b9a3-4fe4-b17d-7c9e70b1ca9b.lovable.app/rastreio/ABC12345',
-    orderUrl: 'https://id-preview--01134d11-b9a3-4fe4-b17d-7c9e70b1ca9b.lovable.app',
+    trackingUrl: `${SITE_URL}/rastreio/ABC12345`,
+    orderUrl: SITE_URL,
     productTitle: 'Vivenpro · 1 guarda-chuva dobrável',
     quantity: 1,
     amount: 'R$ 24,99',

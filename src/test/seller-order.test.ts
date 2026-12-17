@@ -166,7 +166,7 @@ describe("endereço usado nos links de rastreio", () => {
   it("usa o endereço configurado quando é https e ignora valores de exemplo ou vazios", () => {
     expect(resolveSiteUrl("https://rastreio.exemplo.com.br/")).toBe("https://rastreio.exemplo.com.br");
     for (const bad of ["PLACEHOLDER_VALUE_TO_BE_REPLACED", "", undefined, "http://inseguro.com", "https://semponto"]) {
-      expect(resolveSiteUrl(bad)).toMatch(/^https:\/\/[^/]+\.lovable\.app$/);
+      expect(resolveSiteUrl(bad)).toBe("https://conxrastreiosbrasil.com");
     }
   });
 });

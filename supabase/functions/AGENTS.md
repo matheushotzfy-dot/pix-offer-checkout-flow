@@ -5,7 +5,7 @@
 - Seller orders are inserted paid with `purchase_event_sent_at`/UTMify markers pre-filled, because that stamp starts the tracking timeline and blocks the retired store's Meta/UTMify dispatch.
 - Tracking never consolidates orders that have a `store_id`, because one CPF can buy from different sellers.
 - Platform pages use the `.theme-pro` scope appended to `src/index.css`; tracking and refund pages keep the base tokens, because carriers rely on the tracking screen staying visually identical.
-- No backend rate limiting in functions or RPCs (platform guidance); public addresses derive from `VITE_SUPABASE_URL`/`SITE_URL`, never a literal domain.
+- No backend rate limiting in functions or RPCs (platform guidance); public addresses derive from `SITE_URL` (functions) and `src/lib/host.ts` (site), never another literal domain.
 - Sellers have no login and no panel: an admin creates each one as a `stores` row (`admin_create_client`, contact fields, `user_id` null) and hands over the API key; only the `admin_*_client` RPCs write `stores`, and `deleted_at` means deactivated, because the owners want to control who integrates.
 - There are no credits: `consume_credit_and_create_order` always stores `billing_mode = 'external'` and never touches wallets, and `credits-purchase`, `credits-webhook`, `admin-credits` and `test-webhook` return 410 unless `SELLER_PANEL_OPEN` is set, because billing is a split on the owners' own sales platform; credit tables stay as deprecated history.
 - An admin issues a refund only through `refund-request` action `admin_issue` → `admin_issue_refund`, which locks the order and rejects only already refunded ones (delivered orders may be refunded), because the owners pay refunds themselves.

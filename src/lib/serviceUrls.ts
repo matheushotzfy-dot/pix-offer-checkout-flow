@@ -1,10 +1,17 @@
+import { apiOrigin, LEGACY_API_URL, PUBLIC_API_URL, siteOrigin } from "./host";
+
 /** Endereços públicos da plataforma. Nunca coloque chaves de loja nestas constantes. */
-const BACKEND = String(import.meta.env.VITE_SUPABASE_URL ?? "").replace(/\/+$/, "");
+const INGEST_PATH = "/functions/v1/track-ingest";
 
 /** Endereço que recebe os pedidos enviados pelo checkout do vendedor. */
-export const ENDPOINT = `${BACKEND}/functions/v1/track-ingest`;
-/** Onde o cliente final acompanha o pedido. */
-export const TRACKING_ORIGIN = typeof window === "undefined" ? "" : window.location.origin;
+export const ENDPOINT = `${apiOrigin()}${INGEST_PATH}`;
+/** Onde o cliente final acompanha o pedido: em produção, sempre o domínio principal, nunca o do painel. */
+export const TRACKING_ORIGIN = siteOrigin();
+
+/** Endereços aceitos num link colado: o atual, o domínio próprio e o antigo, para quem já integrou. */
+const ACCEPTED_ORIGINS: readonly string[] = [ENDPOINT, PUBLIC_API_URL, LEGACY_API_URL].flatMap((value) => {
+  try { return [new URL(value).origin]; } catch { return []; }
+});
 
 export function webhookUrl(key: string): string {
   const url = new URL(ENDPOINT);
@@ -18,9 +25,9 @@ export function resolveWebhookInput(input: string): string {
   if (!value) throw new Error("Cole sua chave de API.");
   let key = value;
   if (/^https?:\/\//i.test(value)) {
-    const url = new URL(value);
-    const expected = new URL(ENDPOINT);
-    if (url.origin !== expected.origin || url.pathname !== expected.pathname || url.username || url.password || url.hash) {
+    let url: URL;
+    try { url = new URL(value); } catch { throw new Error("Use a chave de API que você recebeu."); }
+    if (!ACCEPTED_ORIGINS.includes(url.origin) || url.pathname !== INGEST_PATH || url.username || url.password || url.hash) {
       throw new Error("Use a chave de API que você recebeu.");
     }
     key = url.searchParams.get("key")?.trim() ?? "";

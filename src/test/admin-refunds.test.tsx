@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { TRACKING_ORIGIN } from "@/lib/serviceUrls";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import type { AdminRefund } from "@/lib/adminRefunds";
@@ -19,7 +20,7 @@ const refund = (over: Partial<AdminRefund>): AdminRefund => ({
 describe("página de reembolsos do painel", () => {
   it("mostra o código de rastreio, o usuário, o cliente e até quando pagar", () => {
     wrap(<RefundRow refund={refund({})} storeName="Loja Alfa" />);
-    expect(screen.getByRole("link", { name: "E7F4596C" })).toHaveAttribute("href", "/rastreio/E7F4596C");
+    expect(screen.getByRole("link", { name: "E7F4596C" })).toHaveAttribute("href", `${TRACKING_ORIGIN}/rastreio/E7F4596C`);
     expect(screen.getByText("· Loja Alfa")).toBeInTheDocument();
     expect(screen.getByText("529.982.247-25")).toBeInTheDocument();
     expect(screen.getByText("Pagar até 23/12")).toBeInTheDocument();

@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { TRACKING_ORIGIN } from "@/lib/serviceUrls";
 import { CopyButton } from "@/components/docs/DocsWidgets";
 import { formatBRL, formatDateTime } from "@/lib/adminData";
 import { refundStageLabel, type AdminRefund } from "@/lib/adminRefunds";
@@ -20,7 +21,7 @@ export const RefundRow = ({ refund: r, storeName }: RefundRowProps) => (
   <article aria-label={`Reembolso do envio ${r.tracking_code}`} className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-paper">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <a href={`/rastreio/${r.tracking_code}`} target="_blank" rel="noreferrer" className="font-mono text-base font-bold text-primary hover:underline">{r.tracking_code}</a>
+        <a href={`${TRACKING_ORIGIN}/rastreio/${r.tracking_code}`} target="_blank" rel="noreferrer" className="font-mono text-base font-bold text-primary hover:underline">{r.tracking_code}</a>
         <CopyButton value={r.tracking_code} label={`Copiar código ${r.tracking_code}`} />
         <span className="text-sm text-muted-foreground">· {storeName}</span>
       </div>

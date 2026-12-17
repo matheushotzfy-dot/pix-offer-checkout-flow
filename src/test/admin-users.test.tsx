@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { TRACKING_ORIGIN } from "@/lib/serviceUrls";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
@@ -95,7 +96,7 @@ describe("ações em cada envio", () => {
     expect(screen.getByText("Meia Esportiva")).toBeInTheDocument();
     expect(screen.getByText("2×")).toBeInTheDocument();
     expect(screen.getByText("3 un.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "ABE75D97" })).toHaveAttribute("href", "/rastreio/ABE75D97");
+    expect(screen.getByRole("link", { name: "ABE75D97" })).toHaveAttribute("href", `${TRACKING_ORIGIN}/rastreio/ABE75D97`);
   });
 
   it("emitir reembolso exige motivo e envia o pedido certo", async () => {

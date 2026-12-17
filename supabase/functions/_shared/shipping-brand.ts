@@ -9,10 +9,10 @@ declare const Deno: { env: { get(name: string): string | undefined } };
 
 /**
  * Domínio público da loja. Configure o segredo `PUBLIC_SITE_URL` com o domínio
- * publicado (ex.: https://minhaloja.com.br); enquanto não existir, usamos o
- * endereço do projeto. Sem barra no final.
+ * do site; sem ele (ou com valor inválido) vale o domínio de produção abaixo.
+ * Sem barra no final.
  */
-const PROJECT_FALLBACK_URL = "https://id-preview--7fe42ec0-c721-448f-bb1f-45a008106ccf.lovable.app";
+const PROJECT_FALLBACK_URL = "https://conxrastreiosbrasil.com";
 /** Só aceita o endereço configurado quando é um https válido; um valor vazio ou de exemplo cai no endereço do projeto. */
 export function resolveSiteUrl(configured: string | undefined | null): string {
   const value = (configured ?? "").trim().replace(/\/+$/, "");

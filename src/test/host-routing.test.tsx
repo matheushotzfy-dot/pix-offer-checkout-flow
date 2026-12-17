@@ -39,6 +39,7 @@ describe("tipo do endereço", () => {
     expect(adminPath("panel")).toBe("/");
     expect(adminPath("preview")).toBe("/paineladmin");
     expect(teamAreaHref("www.conxrastreiosbrasil.com")).toEqual({ href: "https://painel.conxrastreiosbrasil.com/", external: true });
+    expect(teamAreaHref("conxrastreiosbrasil.com").href).toBe("https://painel.conxrastreiosbrasil.com/");
     expect(teamAreaHref("localhost")).toEqual({ href: "/", external: false });
   });
 });

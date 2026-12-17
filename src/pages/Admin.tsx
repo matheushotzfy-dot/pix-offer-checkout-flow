@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiOrigin } from "@/lib/host";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Loader2, Save, Lock, ShieldCheck, KeyRound, Mail,
@@ -653,7 +654,7 @@ const Admin = () => {
             <ol className="text-sm text-foreground/80 space-y-1 list-decimal pl-4">
               <li>No painel Hotzfy, acesse <strong>Vendas &gt; Chaves de API</strong> e gere uma chave <span className="font-mono">sk_live_…</span>. Ela é exibida uma única vez — copie e cole em <strong>HOTZFY_API_KEY</strong>.</li>
               <li>Em <strong>Vendas &gt; Webhooks</strong>, adicione a URL:<br />
-                <span className="font-mono text-[11px] break-all">{`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/hotzfy-webhook`}</span>
+                <span className="font-mono text-[11px] break-all">{`${apiOrigin()}/functions/v1/hotzfy-webhook`}</span>
               </li>
               <li>Selecione o evento <span className="font-mono">payment.completed</span> (e opcionalmente <span className="font-mono">payment.refunded</span>) e copie o <strong>Secret</strong> gerado para <strong>HOTZFY_WEBHOOK_SECRET</strong> — ele valida a assinatura HMAC de cada webhook.</li>
               <li>Salve os dois campos e clique em <strong>Testar conexão</strong>. Só o valor e os dados do pagador são enviados — nome do produto nunca sai daqui.</li>
