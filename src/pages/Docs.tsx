@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PLATFORM_URL, DOCS_URL } from "@/lib/docsHost";
@@ -23,7 +22,6 @@ export default function Docs() {
       <header className="docs-header sticky top-0 z-30 border-b border-border bg-background">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 lg:px-8">
           <a href={DOCS_URL} className="flex items-center gap-3 font-pro text-base font-extrabold"><BrandMark className="h-7 w-7" /><span>conX <span className="text-primary">API</span></span><span className="hidden border-l border-border pl-3 font-pro-body text-xs font-medium text-muted-foreground sm:block">Documentação</span></a>
-          <Button asChild variant="outline" size="sm" className="rounded-lg"><a href={`${PLATFORM_URL}/rastreio`}>Rastrear um pedido <ArrowUpRight className="h-4 w-4" /></a></Button>
         </div>
       </header>
       <div className="docs-layout mx-auto max-w-[1200px] lg:px-8">

@@ -78,7 +78,8 @@ if ($response === false) throw new RuntimeException(curl_error($ch));
 $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
 $data = json_decode($response, true, 512, JSON_THROW_ON_ERROR);
-if ($status >= 400) throw new RuntimeException($data['error'] ?? 'Falha na integração');`,
+if ($status >= 400) throw new RuntimeException($data['error'] ?? 'Falha na integração');
+echo $data['tracking_code'] . ' ' . $data['tracking_url'];`,
 };
 
 type Field = [name: string, type: string, required: boolean, rule: string];
@@ -90,16 +91,16 @@ export const FIELDS: Field[] = [
   ["product_image_url", "string (URL)", true, "URL pública começando com https://, até 1000 caracteres. É a foto que o cliente vê no rastreio"],
   ["quantity", "inteiro", true, "1 a 999 (número ou texto numérico, ex.: 1 ou \"1\")"],
   ["amount_cents", "inteiro", true, "Valor total em centavos, sem vírgula nem ponto: R$ 299,90 = 29990. Mínimo 1"],
-  ["customer_name", "string", true, "Nome completo, até 120 caracteres"],
+  ["customer_name", "string", true, "Nome completo, de 2 a 120 caracteres"],
   ["customer_cpf", "string", true, "CPF válido com 11 dígitos; pontos e traço são removidos automaticamente"],
   ["customer_email", "string", true, "E-mail válido, até 255 caracteres"],
   ["customer_phone", "string", true, "DDD + número, 10 ou 11 dígitos, sem +55; parênteses, espaços e traços são removidos"],
   ["cep", "string", true, "8 dígitos; o traço é removido automaticamente. Precisa pertencer ao estado informado em address_state"],
-  ["address_street", "string", true, "Rua / avenida, até 160 caracteres"],
+  ["address_street", "string", true, "Rua / avenida, de 2 a 160 caracteres"],
   ["address_number", "string", true, "Número, até 20 caracteres"],
   ["address_complement", "string", false, "Até 120 caracteres; pode ser omitido, vazio ou null"],
-  ["address_neighborhood", "string", true, "Bairro, até 100 caracteres"],
-  ["address_city", "string", true, "Cidade de destino, até 100 caracteres"],
+  ["address_neighborhood", "string", true, "Bairro, de 2 a 100 caracteres"],
+  ["address_city", "string", true, "Cidade de destino, de 2 a 100 caracteres"],
   ["address_state", "string", true, "Sigla de 2 letras do estado (ex.: SP); não aceita o nome por extenso"],
 ];
 

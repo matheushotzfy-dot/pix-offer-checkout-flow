@@ -20,7 +20,7 @@ describe("Somente Twilio envia os e-mails do site", () => {
     expect(() => twilioSiteMessage({ ...mail, to: ["invalido"] })).toThrow("Invalid email recipient");
   });
   it("retorna falha, não sucesso, quando Twilio rejeita a mensagem", async () => {
-    vi.stubGlobal("Deno", { env: { get: () => "test-only-secret" } });
+    vi.stubGlobal("Deno", { env: { get: (k: string) => (k.startsWith("TWILIO_") ? "test-only-secret" : undefined) } });
     const fetch = vi.fn().mockResolvedValue(new Response("provider rejected", { status: 403 }));
     vi.stubGlobal("fetch", fetch);
     const response = await sendSiteEmail(mail);
@@ -31,11 +31,24 @@ describe("Somente Twilio envia os e-mails do site", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
   it("registra a operação aceita pela Twilio sem chamar Resend", async () => {
-    vi.stubGlobal("Deno", { env: { get: () => "test-only-secret" } });
+    vi.stubGlobal("Deno", { env: { get: (k: string) => (k.startsWith("TWILIO_") ? "test-only-secret" : undefined) } });
     const fetch = vi.fn().mockResolvedValue(Response.json({ operationId: "test-operation" }, { status: 202 }));
     vi.stubGlobal("fetch", fetch);
     const response = await sendSiteEmail(mail);
     expect(await response.json()).toEqual({ ok: true, provider: "twilio", operation_id: "test-operation" });
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it("usa o SendGrid quando SENDGRID_API_KEY existe, com o domínio autenticado", async () => {
+    vi.stubGlobal("Deno", { env: { get: (k: string) => (k === "SENDGRID_API_KEY" ? "SG.test-only" : undefined) } });
+    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 202, headers: { "x-message-id": "sg-123" } }));
+    vi.stubGlobal("fetch", fetch);
+    const response = await sendSiteEmail(mail);
+    expect(await response.json()).toEqual({ ok: true, provider: "twilio", operation_id: "sg-123" });
+    expect(fetch.mock.calls[0][0]).toBe("https://api.sendgrid.com/v3/mail/send");
+    expect(fetch.mock.calls[0][1].headers.Authorization).toBe("Bearer SG.test-only");
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.from).toEqual({ email: "rastreio@conxrastreiosbrasil.com", name: "ConX Rastreio" });
+    expect(body.personalizations[0].to).toEqual([{ email: "test@example.com" }]);
+    expect(body.content.map((c: { type: string }) => c.type)).toEqual(["text/plain", "text/html"]);
   });
 });

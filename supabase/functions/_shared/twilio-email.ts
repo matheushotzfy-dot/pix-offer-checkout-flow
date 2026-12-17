@@ -21,7 +21,7 @@ function twilioAuth(): { url: string; headers: Record<string, string> } {
   if (user && pass) {
     return { url: TWILIO_EMAIL_URL, headers: { Authorization: `Basic ${btoa(`${user}:${pass}`)}` } };
   }
-  throw new Error("Twilio não configurada: defina TWILIO_API_KEY_SID e TWILIO_API_KEY_SECRET");
+  throw new Error("E-mail não configurado: defina SENDGRID_API_KEY (ou TWILIO_API_KEY_SID e TWILIO_API_KEY_SECRET)");
 }
 declare const Deno: { env: { get(name: string): string | undefined } };
 
@@ -37,8 +37,34 @@ export interface TwilioEmailInput {
   tags?: Record<string, string>;
 }
 
-/** Retorna o operationId da Twilio; lança com o status e o corpo do erro. */
+/** Envio pelo Twilio SendGrid (API v3), onde o domínio foi autenticado (DKIM via CNAME). */
+async function sendViaSendGrid(mail: TwilioEmailInput, apiKey: string): Promise<string> {
+  const headers = Object.fromEntries(Object.entries(mail.headers ?? {}).filter(([k]) => !/^(reply-to|from|to|subject|content-type)$/i.test(k)));
+  const payload: Record<string, unknown> = {
+    personalizations: [{ to: mail.to.map((r) => (r.name ? { email: r.address, name: r.name } : { email: r.address })) }],
+    from: { email: mail.from.address, name: mail.from.name },
+    reply_to: { email: mail.from.address, name: mail.from.name },
+    subject: mail.subject,
+    content: [{ type: "text/plain", value: mail.text }, { type: "text/html", value: mail.html }],
+    tracking_settings: { click_tracking: { enable: false, enable_text: false }, open_tracking: { enable: false } },
+  };
+  if (Object.keys(headers).length) payload.headers = headers;
+  if (mail.tags && Object.keys(mail.tags).length) payload.custom_args = mail.tags;
+  const response = await fetch("https://api.sendgrid.com/v3/mail/send", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(20000),
+  });
+  const body = await response.text();
+  if (!response.ok) throw new Error(`SendGrid failed [${response.status}]: ${body}`);
+  return response.headers.get("x-message-id") ?? "";
+}
+
+/** Retorna o id do envio; lança com o status e o corpo do erro. Usa o SendGrid quando há SENDGRID_API_KEY. */
 export async function sendTwilioEmail(mail: TwilioEmailInput): Promise<string> {
+  const sendgridKey = Deno.env.get("SENDGRID_API_KEY");
+  if (sendgridKey) return await sendViaSendGrid(mail, sendgridKey);
   const auth = twilioAuth();
 
   const content: Record<string, unknown> = {
