@@ -39,8 +39,24 @@ describe("busca do consumidor", () => {
 describe("página do consumidor", () => {
   it("oferece rastreio e reembolso", () => {
     render(<MemoryRouter><Consumidor /></MemoryRouter>);
-    expect(screen.getByRole("button", { name: "Rastrear minha compra" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Rastrear compra" })).toBeTruthy();
     const refunds = screen.getAllByRole("link", { name: /reembolso/i }).filter((link) => link.getAttribute("href") === "/reembolso");
     expect(refunds.length).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe("voltar da página de reembolso", () => {
+  it("devolve a pessoa à tela de onde ela veio, sem abrir outra tela de reembolso", async () => {
+    const { default: Reembolso } = await import("@/pages/Reembolso");
+    const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/consumidor", "/reembolso"]} initialIndex={1}>
+          <Routes><Route path="/consumidor" element={<p>página do consumidor</p>} /><Route path="/rastreio" element={<p>rastreio</p>} /><Route path="/reembolso" element={<Reembolso />} /></Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(await screen.findByText("página do consumidor")).toBeTruthy();
   });
 });

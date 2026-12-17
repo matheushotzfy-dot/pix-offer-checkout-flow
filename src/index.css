@@ -1137,3 +1137,18 @@ html.dark .sales-command { --sales-positive: 151 55% 63%; --sales-positive-soft:
 @keyframes tech-float { 50% { transform: translateY(-10px); } }
 @keyframes tech-sweep { 60%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .tech-emblem * { animation: none !important; } }
+
+/* Página do consumidor: azul-marinho de transportadora nas faixas escuras. */
+.consumer-site :is(.public-hero, .public-dark) {
+  --background: 220 45% 11%; --muted: 220 35% 18%; --muted-foreground: 216 25% 80%;
+  --border: 220 30% 24%; --secondary: 220 35% 18%;
+}
+.consumer-site .public-hero { --primary: 214 95% 70%; }
+.consumer-site .public-hero-shade { background: linear-gradient(90deg, hsl(220 45% 9% / .94), hsl(220 45% 9% / .78) 42%, hsl(220 45% 9% / .12) 78%, transparent); }
+/* Cartão claro dentro de uma faixa escura: devolve as cores claras ao conteúdo. */
+.consumer-site .consumer-panel {
+  --background: 220 23% 97%; --foreground: 218 19% 19%; --muted: 220 13% 94%; --muted-foreground: 218 10% 42%;
+  --border: 220 19% 91%; --secondary: 220 13% 94%; --secondary-foreground: 218 19% 19%;
+  --primary: 216 83% 49%; --primary-foreground: 0 0% 100%;
+  color: hsl(var(--foreground));
+}

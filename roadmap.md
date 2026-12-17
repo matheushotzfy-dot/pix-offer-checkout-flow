@@ -338,3 +338,5 @@
 - [ ] Conferir em um aparelho real (iPhone/Android) — a conferência foi em navegador simulado
 
 - [x] Nova página /consumidor profissional (azul, por decisão do dono em 17/12): busca por CPF ou código, botão de reembolso, barra fixa no celular.
+
+- [x] /consumidor com mais cara de transportadora (pedido do dono em 17/12): abertura com a foto do caminhão em tela cheia, faixa de serviços, fotos de operação.

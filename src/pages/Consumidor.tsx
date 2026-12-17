@@ -5,6 +5,7 @@ import { ConsumerHeader } from "@/components/consumer/ConsumerHeader";
 import { ConsumerHero } from "@/components/consumer/ConsumerHero";
 import { HowItWorks, TrackingDetails } from "@/components/consumer/ConsumerSections";
 import { DeliverySteps } from "@/components/consumer/DeliverySteps";
+import { Operation } from "@/components/consumer/Operation";
 import { MobileActionBar } from "@/components/consumer/MobileActionBar";
 import { RefundBand } from "@/components/consumer/RefundBand";
 import { TrustStrip } from "@/components/consumer/TrustStrip";
@@ -36,13 +37,14 @@ const Consumidor = () => {
   }, []);
 
   return (
-    <div className="theme-pro platform-shell flex min-h-[100dvh] flex-col bg-background font-pro-body">
+    <div className="theme-pro platform-shell consumer-site flex min-h-[100dvh] flex-col bg-background font-pro-body">
       <a href="#rastrear" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:font-bold">Ir para o rastreio</a>
       <ConsumerHeader />
       <main className="flex-1">
         <ConsumerHero />
         <TrustStrip />
         <HowItWorks />
+        <Operation />
         <TrackingDetails />
         <DeliverySteps />
         <RefundBand />

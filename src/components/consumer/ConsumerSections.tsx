@@ -22,6 +22,7 @@ export const consumerHeading = "font-pro text-2xl font-extrabold text-foreground
 export function HowItWorks() {
   return (
     <section id="como-funciona" aria-labelledby="como-funciona-titulo" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 lg:py-20">
+      <p className="text-xs font-bold text-primary">RASTREIO</p>
       <h2 id="como-funciona-titulo" className={consumerHeading}>Rastrear leva menos de um minuto</h2>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">Três passos, sem criar conta e sem instalar nada.</p>
       <Reveal>

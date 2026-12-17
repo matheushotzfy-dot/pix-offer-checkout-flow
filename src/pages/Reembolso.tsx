@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, RotateCcw, Search, Loader2, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,9 @@ export default function Reembolso() {
   const [result, setResult] = useState<{ request: RefundRequest; email_sent: boolean } | null>(null);
   const [validation, setValidation] = useState("");
   useEffect(() => { document.title = "Cancelamento e reembolso — ConX Brasil Express"; }, []);
+  // Voltar devolve a pessoa à tela de onde ela veio; quem abriu o link direto vai para a página inicial do cliente.
+  const location = useLocation();
+  const goBack = () => { if (location.key !== "default") navigate(-1); else navigate("/consumidor", { replace: true }); };
   const lookup = useQuery({ queryKey: ["refund-purchases", query, token], queryFn: async () => {
     const found = await refundCall<{ purchases: RefundPurchase[] }>({ action: "lookup", query, access_token: token || undefined });
     const purchases = await Promise.all(found.purchases.map(async purchase => {
@@ -38,7 +41,7 @@ export default function Reembolso() {
   const selected = purchases.find(p => p.id === selectedId) ?? (purchases.length === 1 ? purchases[0] : null);
   const request = result?.request ?? selected?.request;
   return <div className="min-h-screen bg-surface-soft"><div className="mx-auto min-h-screen max-w-[520px] bg-background pb-10 shadow-paper-lg">
-    <header className="flex items-center justify-between border-b border-border px-5 py-4"><Button asChild variant="ghost" size="sm"><Link to="/rastreio"><ArrowLeft />Rastreio</Link></Button><Link to="/rastreio" className="whitespace-nowrap font-display text-base font-extrabold text-ink">ConX <span className="text-primary">Brasil Express</span></Link></header>
+    <header className="flex items-center justify-between border-b border-border px-5 py-4"><Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={goBack}><ArrowLeft aria-hidden />Voltar</Button><Link to="/consumidor" className="whitespace-nowrap font-display text-base font-extrabold text-ink">ConX <span className="text-primary">Brasil Express</span></Link></header>
     <main className="px-5 sm:px-7">
       <div className="py-8"><div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-lilac-soft"><RotateCcw className="h-6 w-6 text-primary" /></div><p className="text-xs font-bold uppercase text-primary">Atendimento ConX Brasil Express</p><h1 className="mt-2 font-display text-3xl font-bold leading-tight text-ink">Cancelamento<br />e reembolso</h1><p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">Sua compra, com tranquilidade. Encontre seu pedido para solicitar o cancelamento ou a devolução do valor.</p></div>
       <form className="space-y-3 pb-6" onSubmit={e => { e.preventDefault(); if (!validRefundQuery(input.trim())) { setValidation("Informe seu CPF completo ou o código de compra de 8 caracteres."); return; } setValidation(""); setSelectedId(null); setResult(null); if (query === input.trim()) void lookup.refetch(); else setQuery(input.trim()); }}>
