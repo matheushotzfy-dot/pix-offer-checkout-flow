@@ -17,7 +17,7 @@ const FIELDS: { key: keyof Form; label: string; type: string; placeholder: strin
   { key: "email", label: "E-mail", type: "email", placeholder: "contato@loja.com.br", required: true, max: 254, Icon: Mail, hint: "Um e-mail só pode ter um usuário.", autoComplete: "email" },
   { key: "phone", label: "Telefone (opcional)", type: "tel", placeholder: "(11) 99999-8888", required: false, max: 20, Icon: Phone, hint: "Com DDD.", autoComplete: "tel" },
 ];
-const input = "h-12 w-full rounded-xl border border-input bg-background pl-10 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring";
+const input = "h-12 w-full rounded-xl border border-input bg-background pl-10 pr-3 text-base sm:text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring";
 
 const Fields = ({ store, onClose, onCreated }: { store?: AdminStore | null; onClose: () => void; onCreated: (c: { name: string; apiKey: string }) => void }) => {
   const [form, setForm] = useState<Form>({ name: store?.name ?? "", contact: store?.contact_name ?? "", email: store?.contact_email ?? "", phone: store?.phone ?? "" });

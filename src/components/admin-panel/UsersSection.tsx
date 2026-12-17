@@ -1,24 +1,25 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronRight, Search, UserPlus } from "lucide-react";
+import { Search, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatDateTime, formatInt, formatPhone, type AdminData } from "@/lib/adminData";
+import { formatInt, type AdminData } from "@/lib/adminData";
 import { Empty } from "./KpiCard";
-import { UserAvatar } from "./UserAvatar";
 import { UserDetail } from "./UserDetail";
 import { UserFormDialog } from "./UserFormDialog";
+import { UserRow } from "./UserRow";
 
 type SortKey = "total" | "today" | "week" | "month" | "recent" | "name";
+type StatusKey = "all" | "active" | "off";
 const SORTS: { key: SortKey; label: string }[] = [
   { key: "total", label: "Mais rastreios" }, { key: "today", label: "Mais hoje" }, { key: "week", label: "Mais em 7 dias" },
   { key: "month", label: "Mais em 30 dias" }, { key: "recent", label: "Envio mais recente" }, { key: "name", label: "Nome" },
 ];
-const field = "h-11 rounded-xl border border-input bg-card text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const field = "h-11 rounded-xl border border-input bg-card text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
 
-const Count = ({ label, value, strong }: { label: string; value: number; strong?: boolean }) => (
-  <div className="min-w-0 text-center lg:text-right">
-    <p className={cn("font-mono tabular-nums", strong ? "text-sm font-extrabold text-primary" : "text-sm font-semibold")}>{formatInt(value)}</p>
+const Stat = ({ label, value }: { label: string; value: number }) => (
+  <div className="min-w-0 rounded-xl bg-muted/50 px-3 py-2.5">
+    <p className="font-pro text-lg font-extrabold tabular-nums">{formatInt(value)}</p>
     <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
   </div>
 );
@@ -30,74 +31,70 @@ export const UsersSection = ({ data }: { data: AdminData }) => {
   const [sort, setSort] = useState<SortKey>("total");
   const [creating, setCreating] = useState(false);
   const detail = data.stores.find((s) => s.id === params.get("u")) ?? null;
-  const open = (id: string | null) => setParams((prev) => { const next = new URLSearchParams(prev); if (id) next.set("u", id); else next.delete("u"); return next; });
+  const status: StatusKey = params.get("f") === "active" ? "active" : params.get("f") === "off" ? "off" : "all";
+  const patch = (key: string, value: string | null) => setParams((prev) => { const next = new URLSearchParams(prev); if (value) next.set(key, value); else next.delete(key); return next; });
+
+  const all = useMemo(() => {
+    const stats = new Map(data.storeStats.map((s) => [s.store_id, s]));
+    return data.stores.map((s) => {
+      const st = stats.get(s.id);
+      return { ...s, total: st?.total ?? 0, today: st?.today ?? 0, week: st?.last_7_days ?? 0, month: st?.last_30_days ?? 0, lastOrderAt: st?.last_order_at ?? null };
+    });
+  }, [data]);
+  const grand = all.reduce((sum, r) => sum + r.total, 0);
+  const today = all.reduce((sum, r) => sum + r.today, 0);
+  const active = all.filter((s) => !s.deleted_at).length;
 
   const rows = useMemo(() => {
-    const stats = new Map(data.storeStats.map((s) => [s.store_id, s]));
     const term = q.trim().toLowerCase();
-    return data.stores
+    return all
+      .filter((s) => status === "all" || (status === "active") === !s.deleted_at)
       .filter((s) => !term || [s.name, s.contact_name, s.contact_email, s.phone].some((v) => v?.toLowerCase().includes(term)))
-      .map((s) => {
-        const st = stats.get(s.id);
-        return { ...s, total: st?.total ?? 0, today: st?.today ?? 0, week: st?.last_7_days ?? 0, month: st?.last_30_days ?? 0, lastOrderAt: st?.last_order_at ?? null };
-      })
       .sort((a, b) => sort === "name" ? a.name.localeCompare(b.name, "pt-BR")
         : sort === "recent" ? (b.lastOrderAt ?? "").localeCompare(a.lastOrderAt ?? "")
         : (b[sort] - a[sort]) || a.name.localeCompare(b.name, "pt-BR"));
-  }, [data, q, sort]);
+  }, [all, q, sort, status]);
 
-  if (detail) return <UserDetail data={data} store={detail} onBack={() => open(null)} />;
-  const active = data.stores.filter((s) => !s.deleted_at).length;
+  if (detail) return <UserDetail data={data} store={detail} onBack={() => patch("u", null)} />;
+  const FILTERS: [StatusKey, string, number][] = [["all", "Todos", all.length], ["active", "Ativos", active], ["off", "Desativados", all.length - active]];
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-paper sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="font-pro text-lg font-extrabold">{formatInt(data.stores.length)} {data.stores.length === 1 ? "usuário" : "usuários"}</h2>
-          <p className="mt-1 text-xs text-muted-foreground">{formatInt(active)} ativo(s) · {formatInt(data.stores.length - active)} desativado(s). Cada usuário tem uma chave de API.</p>
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-paper sm:p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-pro text-lg font-extrabold">{formatInt(all.length)} {all.length === 1 ? "usuário" : "usuários"}</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Cada usuário tem uma chave de API para enviar os pedidos dele.</p>
+          </div>
+          <Button onClick={() => setCreating(true)} className="h-11 w-full sm:w-auto"><UserPlus />Emitir novo usuário</Button>
         </div>
-        <Button onClick={() => setCreating(true)} className="h-11 w-full sm:w-auto"><UserPlus />Emitir novo usuário</Button>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Stat label="Ativos" value={active} /><Stat label="Desativados" value={all.length - active} />
+          <Stat label="Rastreios no total" value={grand} /><Stat label="Rastreios hoje" value={today} />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+        <div className="flex gap-1.5 overflow-x-auto" role="group" aria-label="Filtrar usuários por situação">
+          {FILTERS.map(([key, label, count]) => (
+            <button key={key} type="button" onClick={() => patch("f", key === "all" ? null : key)} aria-pressed={status === key}
+              className={cn("min-h-11 shrink-0 rounded-xl border px-3 text-xs font-bold", status === key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground")}>
+              {label} <span className="font-mono opacity-80">{formatInt(count)}</span>
+            </button>
+          ))}
+        </div>
         <label className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nome, e-mail ou telefone" aria-label="Buscar usuário" className={cn(field, "w-full pl-9 pr-3")} />
         </label>
-        <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Ordenar usuários" className={cn(field, "px-3 sm:w-52")}>
+        <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Ordenar usuários" className={cn(field, "px-3 lg:w-52")}>
           {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
         </select>
       </div>
 
-      {rows.length === 0 ? <div className="rounded-2xl border border-dashed border-border bg-card"><Empty text={data.stores.length ? "Nenhum usuário encontrado." : "Nenhum usuário ainda. Emita o primeiro para gerar a chave de API."} /></div> : (
+      {rows.length === 0 ? <div className="rounded-2xl border border-dashed border-border bg-card"><Empty text={all.length ? "Nenhum usuário encontrado." : "Nenhum usuário ainda. Emita o primeiro para gerar a chave de API."} /></div> : (
         <ul className="space-y-3">
-          {rows.map((r) => (
-            <li key={r.id}>
-              <div tabIndex={0} role="button" aria-label={`Abrir usuário ${r.name}`} onClick={() => open(r.id)}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(r.id); } }}
-                className="flex cursor-pointer flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-paper transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:flex-row lg:items-center lg:gap-6 lg:px-5">
-                <div className="flex min-w-0 items-center gap-3 lg:w-[34%]">
-                  <UserAvatar name={r.name} inactive={Boolean(r.deleted_at)} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-pro text-sm font-extrabold">{r.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{r.contact_name ?? "Sem nome pessoal"}</p>
-                  </div>
-                  <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold", r.deleted_at ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary")}>{r.deleted_at ? "Desativado" : "Ativo"}</span>
-                </div>
-                <div className="min-w-0 text-xs lg:w-[22%]">
-                  <p className="truncate text-foreground">{r.contact_email ?? "sem e-mail"}</p>
-                  <p className="truncate text-muted-foreground">{formatPhone(r.phone)}</p>
-                </div>
-                <div className="grid flex-1 grid-cols-4 gap-2 rounded-xl bg-muted/50 px-2 py-3 lg:bg-transparent lg:p-0">
-                  <Count label="Rastreios" value={r.total} strong /><Count label="Hoje" value={r.today} /><Count label="7 dias" value={r.week} /><Count label="30 dias" value={r.month} />
-                </div>
-                <div className="flex items-center justify-between gap-3 lg:w-36 lg:justify-end">
-                  <p className="text-xs text-muted-foreground lg:text-right">{r.lastOrderAt ? <>Último envio<br className="hidden lg:block" /> {formatDateTime(r.lastOrderAt)}</> : "Sem envios"}</p>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                </div>
-              </div>
-            </li>
-          ))}
+          {rows.map((r) => <li key={r.id}><UserRow row={r} share={grand ? Math.round((r.total / grand) * 100) : 0} onOpen={() => patch("u", r.id)} /></li>)}
         </ul>
       )}
       <UserFormDialog open={creating} onClose={() => setCreating(false)} />

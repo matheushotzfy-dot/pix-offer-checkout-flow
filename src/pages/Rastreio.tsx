@@ -270,16 +270,16 @@ const Rastreio = () => {
     <div className="min-h-screen bg-surface-soft">
       <div className="mx-auto max-w-[480px] bg-background min-h-screen relative shadow-paper-lg pb-12">
         {/* Header */}
-        <header className="bg-background border-b border-ink/10 px-5 py-4 flex items-center justify-between">
-          <Link to="/consumidor" className="flex items-center gap-1.5 text-sm font-medium text-foreground/80 hover:text-ink transition-colors">
+        <header className="bg-background border-b border-ink/10 px-4 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2">
+          <Link to="/consumidor" className="flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-medium text-foreground/80 hover:text-ink transition-colors">
             <ArrowLeft className="h-4 w-4" />
             Início
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
           <RefundLink compact code={data?.code ?? urlCode} />
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-moss-soft border border-moss/20">
+          <div className="flex shrink-0 items-center gap-1.5 px-2.5 py-1 rounded-full bg-moss-soft border border-moss/20">
             <ShieldCheck className="h-3 w-3 text-moss" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-moss">Rastreio oficial</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-moss"><span className="max-[359px]:hidden">Rastreio </span>oficial</span>
           </div>
           </div>
         </header>
@@ -304,10 +304,15 @@ const Rastreio = () => {
               <input
                 type="text"
                 inputMode="text"
+                aria-label="CPF ou código do pedido"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="000.000.000-00 ou ABC12345"
-                className="flex-1 min-w-0 h-12 rounded-xl border border-ink/15 bg-surface-warm px-4 text-sm font-medium text-ink placeholder:text-stone/60 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+                className="flex-1 min-w-0 h-12 rounded-xl border border-ink/15 bg-surface-warm px-4 text-base font-medium text-ink placeholder:text-stone/60 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
               />
               <Button
                 type="submit"
@@ -319,8 +324,8 @@ const Rastreio = () => {
               </Button>
             </div>
             {error && (
-              <p className="text-xs text-destructive flex items-center gap-1.5">
-                <AlertCircle className="h-3.5 w-3.5" /> {error}
+              <p role="alert" className="text-xs text-destructive flex items-start gap-1.5">
+                <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" /> {error}
               </p>
             )}
             {!data && !error && !loading && (
@@ -377,7 +382,7 @@ const Rastreio = () => {
                     </div>
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-wider text-stone">Transportadora</p>
-                      <p className="font-display font-bold text-sm text-ink">Entregas Express</p>
+                      <p className="font-display font-bold text-sm text-ink">ConX Brasil Express</p>
                     </div>
                   </div>
                 </div>
@@ -412,7 +417,7 @@ const Rastreio = () => {
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-display font-bold text-sm leading-tight text-ink">{item.title}</p>
+                          <p className="font-display font-bold text-sm leading-tight text-ink break-words">{item.title}</p>
                           <p className="text-xs text-stone mt-0.5">
                             {item.quantity}× unidade{item.quantity > 1 ? "s" : ""}
                             {typeof item.amount_cents === "number" ? ` · ${formatBRL(item.amount_cents)}` : ""}

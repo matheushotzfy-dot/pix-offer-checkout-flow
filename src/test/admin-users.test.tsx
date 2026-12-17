@@ -39,6 +39,16 @@ describe("aba Usuários do painel administrativo", () => {
     expect(within(screen.getByRole("button", { name: "Abrir usuário Loja Beta" })).getByText("Desativado")).toBeInTheDocument();
   });
 
+  it("filtra a lista por usuários ativos ou desativados", () => {
+    wrap(<UsersSection data={data} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Desativados/ }));
+    expect(screen.queryByRole("button", { name: "Abrir usuário Loja Alfa" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Abrir usuário Loja Beta" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Ativos/ }));
+    expect(screen.getByRole("button", { name: "Abrir usuário Loja Alfa" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Abrir usuário Loja Beta" })).toBeNull();
+  });
+
   it("emite um usuário com nome, nome pessoal, e-mail e telefone e mostra a chave gerada", async () => {
     wrap(<UsersSection data={data} />);
     fireEvent.click(screen.getByRole("button", { name: "Emitir novo usuário" }));

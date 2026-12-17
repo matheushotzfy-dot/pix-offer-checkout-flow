@@ -330,3 +330,9 @@
 
 ## Sem lembretes de PIX (17/12/2026)
 - [x] Desligar o lembrete de PIX e a "última chamada"; nenhum envio agendado além da conclusão de reembolsos
+
+## Avisos automáticos, usuários e rastreio no celular (17/12/2026 06:08)
+- [x] Ativar o envio automático dos avisos de trânsito, ausência e reembolso — duas rotinas de hora em hora; simulação sem envio devolveu 0 pedidos pendentes
+- [x] Melhorar a parte de usuários do painel — lista com resumo e filtro por situação; ficha com envios primeiro e aba Resumo; conferida em 1280, 390 e 320 px
+- [x] Conferir o rastreio no celular (390, 360 e 320 px) com pedidos simulados: novo, trânsito, ausência, entregue, reembolso, não encontrado e mapa fora do ar; corrigidos zoom do campo no iPhone, mapa sem limite de espera e nome da transportadora
+- [ ] Conferir em um aparelho real (iPhone/Android) — a conferência foi em navegador simulado

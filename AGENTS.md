@@ -7,7 +7,7 @@
 - Refund eligibility blocks persisted cancellations, not predicted dates; cancellation RPCs recheck payment references under an order lock, because forecasts alone are not proof of an issued refund.
 
 - All production mail uses `_shared/site-email.ts` and Twilio only; authenticate internal/cron/admin send callers through `_shared/email-auth.ts`, because public order identifiers must not authorize mail dispatch or recipient overrides.
-- Managed authenticated HTTP schedules run confirmation/tracking/delivery retries hourly, PIX reminders minutely and last-call daily; automatic candidates exclude test orders, because fixtures must not create customer mail.
+- Hourly schedules run only `tracking-status-update` and `delivery-simulation-cron`; no PIX reminders, no test orders, because the owner allows only creation, transit, absence and refund mail.
 - PIX-generated mail is dispatched after PIX persistence; reminders use pix_generated_at (legacy created_at only with an existing PIX), conditional expiring claims and a last-minute unpaid recheck, because five minutes must start at code generation and concurrent sends must not double-charge attention.
 - Tracking email deduplicates by milestone key rather than a once-ever stamp and includes confirmed delivery, because customers need subsequent progress without repeated identical updates.
 - One-off status broadcasts use a fixed campaign cutoff, expiring per-order claims and a separate sent marker; include paid purchases and paid-origin refunds, because normal milestone emails must not suppress the requested historical update.

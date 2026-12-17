@@ -82,10 +82,13 @@ const buildAddressQuery = (a: Props["address"]) =>
 const buildCityQuery = (a: Props["address"]) =>
   [`${a.city} - ${a.state}`, a.cep, "Brasil"].filter(Boolean).join(", ");
 
+const MAP_TIMEOUT_MS = 8000;
+
 async function geocode(query: string): Promise<LatLng | null> {
   try {
     const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(query)}`;
-    const res = await fetch(url, { headers: { "Accept-Language": "pt-BR" } });
+    // Sem limite de tempo, uma rede móvel lenta deixaria o mapa carregando para sempre.
+    const res = await fetch(url, { headers: { "Accept-Language": "pt-BR" }, signal: AbortSignal.timeout(MAP_TIMEOUT_MS) });
     if (!res.ok) return null;
     const data = (await res.json()) as Array<{ lat: string; lon: string }>;
     if (!data?.length) return null;
@@ -97,7 +100,7 @@ async function fetchRoute(waypoints: LatLng[]): Promise<{ coords: LatLng[]; km: 
   try {
     const coordsStr = waypoints.map(([lat, lng]) => `${lng},${lat}`).join(";");
     const url = `https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson`;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(MAP_TIMEOUT_MS) });
     if (!res.ok) return null;
     const data = await res.json();
     const r = data?.routes?.[0];
