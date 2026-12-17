@@ -309,5 +309,6 @@
 ## Página do consumidor e revisão geral (17/12/2026)
 - [x] Página /consumidor com o caminhão ConX, busca por CPF ou código, etapas, reembolso e dúvidas; conferida em 1280, 390 e 320 px
 - [x] Revisão: 263 testes, todas as páginas públicas e as 5 abas do painel logado sem erros; rotinas antigas do vendedor fechadas
-- [ ] Ler o resultado da verificação profunda de segurança — em andamento, chega por aviso
+- [x] Verificação profunda: 18 de 25 pontos corrigidos (retornos de pagamento da loja antiga desligados, dados fora dos registros)
+- [ ] Decidir se o rastreio por CPF deve pedir mais uma confirmação (CEP ou código) — aguarda o dono
 - [ ] Publicar o site — aguarda o dono

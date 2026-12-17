@@ -5,6 +5,8 @@
  * but answer 410 so no outside caller can create orders, mark them paid or
  * trigger customer mail. Create the STORE_CHECKOUT_OPEN secret to bring the store back (the preserved-code tests set it).
  */
+declare const Deno: { env: { get(name: string): string | undefined } };
+
 export function legacyStoreClosed(): Response | null {
   if (Deno.env.get("STORE_CHECKOUT_OPEN")) return null;
   return new Response(JSON.stringify({ error: "endpoint disabled" }), {
