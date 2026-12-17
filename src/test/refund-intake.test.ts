@@ -13,6 +13,10 @@ describe("Solicitação pública para aprovação manual", () => {
     const form = { type: "reembolso", reason: "arrependimento", details: "Gostaria de cancelar a compra", accepted: true };
     expect(validRefundInput(form)).toBe(true);
     expect(validRefundInput({ ...form, accepted: false })).toBe(false);
+    // A descrição é opcional: vazia ou curta é aceita; só o motivo da lista é obrigatório.
+    expect(validRefundInput({ ...form, details: "" })).toBe(true);
+    expect(validRefundInput({ ...form, details: "ok" })).toBe(true);
+    expect(validRefundInput({ ...form, details: "x".repeat(2001) })).toBe(false);
   });
   it("emite solicitação pendente de aprovação, não dinheiro devolvido", () => {
     expect(refundIntakeReceipt(intake).needs_approval).toBe(true);

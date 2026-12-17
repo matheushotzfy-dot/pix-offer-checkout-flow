@@ -8,7 +8,7 @@ export function validRefundQuery(query: string): boolean {
   return /^\d{11}$/.test(query) || /^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(query) || /^[a-f\d]{8}$/i.test(query) || /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(query);
 }
 export function validRefundInput(input: { type: string; reason: string; details: string; accepted: boolean }): boolean {
-  return ["cancelamento", "reembolso"].includes(input.type) && REFUND_REASONS.some(r => r === input.reason) && input.details.trim().length >= 10 && input.details.trim().length <= 2000 && input.accepted === true;
+  return ["cancelamento", "reembolso"].includes(input.type) && REFUND_REASONS.some(r => r === input.reason) && input.details.trim().length <= 2000 && input.accepted === true;
 }
 export interface RefundItem { kind: string; offer_id: string; title: string; quantity: number; colors: string; image_url?: string; unit_amount_cents?: number | null; description?: string | null }
 export interface RefundOrderSource extends UmbrellaBumpOrder {
