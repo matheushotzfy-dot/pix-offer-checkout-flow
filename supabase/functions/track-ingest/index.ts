@@ -8,6 +8,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { parseSellerOrder, trackingCode } from "../_shared/seller-order.ts";
 import { SITE_URL } from "../_shared/shipping-brand.ts";
 import { sendSellerConfirmation } from "../_shared/seller-confirmation.ts";
+import { emitTrackingCreated } from "../_shared/partner-events.ts";
 
 const ingestCorsHeaders = {
   ...corsHeaders,
@@ -70,6 +71,8 @@ Deno.serve(async (req) => {
 
   const code = trackingCode(r.id);
   if (!r.replayed) EdgeRuntime.waitUntil(sendSellerConfirmation(db, r.id).catch((e) => console.error("seller confirmation failed", e instanceof Error ? e.message : e)));
+  // Split: avisa o sistema de vendas do sócio (R$ 1 por rastreio novo; reenvio não cobra de novo).
+  if (!r.replayed) EdgeRuntime.waitUntil(emitTrackingCreated(db, r.id).catch((e) => console.error("partner event failed", e instanceof Error ? e.message : e)));
 
   await log("success", body);
   return json({
