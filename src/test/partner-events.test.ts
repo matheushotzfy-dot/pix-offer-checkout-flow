@@ -92,6 +92,6 @@ describe("envio do evento", () => {
     const db = fakeDb();
     expect(await deliverPartnerEvent(db, row)).toBe("pending");
     expect(db.updates[0]).toMatchObject({ status: "pending", attempts: 1, last_error: "HTTP 500: fora" });
-    expect(await deliverPartnerEvent(db, { ...row, attempts: 11 })).toBe("failed");
+    expect(await deliverPartnerEvent(db, { ...row, attempts: 39 })).toBe("failed");
   });
 });

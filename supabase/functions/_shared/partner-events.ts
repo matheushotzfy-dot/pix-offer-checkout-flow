@@ -10,7 +10,7 @@ declare const Deno: { env: { get(name: string): string | undefined } };
 
 export const TRACKING_CREATED = "rastreio.criado";
 export const TRACKING_FEE_CENTS = 100;
-export const MAX_ATTEMPTS = 12;
+export const MAX_ATTEMPTS = 40; // ~8 dias de tentativas (esperas de até 6 h)
 
 const env = (k: string): string => (Deno.env.get(k) ?? "").trim();
 
