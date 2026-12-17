@@ -5,7 +5,7 @@ import { trackFunnel } from "@/lib/funnel";
 import { RefundLink } from "@/components/RefundLink";
 import { RefundStatus } from "@/components/refund/RefundStatus";
 import type { RefundRequest } from "@/lib/refund";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft, Search, Loader2, Package, Truck, MapPin, CheckCircle2,
   AlertCircle, RotateCcw, Wallet, Building2, Clock, ShieldCheck,
@@ -118,7 +118,10 @@ const buildTimeline = (paidAt: Date, city: string, state: string): TimelineStep[
 const Rastreio = () => {
   const { code: urlCode } = useParams<{ code?: string }>();
   const navigate = useNavigate();
-  const [query, setQuery] = useState(urlCode ?? "");
+  // Consulta vinda da página do consumidor: chega pelo estado da navegação, fora da URL.
+  const handoff = (useLocation().state as { query?: unknown } | null)?.query;
+  const handoffQuery = typeof handoff === "string" ? handoff.slice(0, 20) : "";
+  const [query, setQuery] = useState(urlCode ?? handoffQuery);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<TrackData | null>(null);
@@ -169,7 +172,8 @@ const Rastreio = () => {
 
   useEffect(() => {
     if (urlCode) search(urlCode);
-  }, [urlCode]);
+    else if (handoffQuery) search(handoffQuery);
+  }, [urlCode, handoffQuery]);
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -267,7 +271,7 @@ const Rastreio = () => {
       <div className="mx-auto max-w-[480px] bg-background min-h-screen relative shadow-paper-lg pb-12">
         {/* Header */}
         <header className="bg-background border-b border-ink/10 px-5 py-4 flex items-center justify-between">
-          <Link to="/rastreio" className="flex items-center gap-1.5 text-sm font-medium text-foreground/80 hover:text-ink transition-colors">
+          <Link to="/consumidor" className="flex items-center gap-1.5 text-sm font-medium text-foreground/80 hover:text-ink transition-colors">
             <ArrowLeft className="h-4 w-4" />
             Início
           </Link>

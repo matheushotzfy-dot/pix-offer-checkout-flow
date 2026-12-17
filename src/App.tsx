@@ -49,6 +49,7 @@ function lazyRetry<P extends object>(
 
 const Auth = lazyRetry(() => import("./pages/Auth.tsx"));
 const AdminPanel = lazyRetry(() => import("./pages/AdminPanel.tsx"));
+const Consumidor = lazyRetry(() => import("./pages/Consumidor.tsx"));
 const Docs = lazyRetry(() => import("./pages/Docs.tsx"));
 const Rastreio = lazyRetry(() => import("./pages/Rastreio.tsx"));
 const Reembolso = lazyRetry(() => import("./pages/Reembolso.tsx"));
@@ -73,6 +74,8 @@ const AppRoutes = () => (
       <Route path="/app" element={<Navigate to="/" replace />} />
       <Route path="/paineladmin" element={<AdminPanel />} />
       <Route path="/painel" element={<Navigate to="/paineladmin" replace />} />
+      {/* Página dos consumidores: apresentação da ConX e entrada do rastreio. */}
+      <Route path="/consumidor" element={<Consumidor />} />
       <Route path="/docs" element={<Docs />} />
       <Route path="/rastreio" element={<Rastreio />} />
       <Route path="/rastreio/:code" element={<Rastreio />} />

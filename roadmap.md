@@ -305,3 +305,9 @@
 - [x] Testar de ponta a ponta: pedido de teste criado e PIX gerado com código e referência do provedor salvos
 - [ ] Confirmar no painel da Fruitfy que o webhook da loja nova aponta para fruitfy-webhook — sem isso, pagamento aprovado não confirma a compra
 - [ ] Publicar o site — aguarda publicação do dono
+
+## Página do consumidor e revisão geral (17/12/2026)
+- [x] Página /consumidor com o caminhão ConX, busca por CPF ou código, etapas, reembolso e dúvidas; conferida em 1280, 390 e 320 px
+- [x] Revisão: 263 testes, todas as páginas públicas e as 5 abas do painel logado sem erros; rotinas antigas do vendedor fechadas
+- [ ] Ler o resultado da verificação profunda de segurança — em andamento, chega por aviso
+- [ ] Publicar o site — aguarda o dono

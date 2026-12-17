@@ -64,6 +64,13 @@
       "when": 1797459462215,
       "tag": "0008_admin_overview_and_client_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797469639447,
+      "tag": "0009_revoke_obsolete_seller_functions",
+      "breakpoints": true
     }
   ]
 }
