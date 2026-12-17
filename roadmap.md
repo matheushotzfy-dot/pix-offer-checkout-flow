@@ -7,7 +7,7 @@
 - [x] Preço unitário negativo recusado na entrada dos envios; correção instalada e teste reprodutor preservado
 - [x] 267 testes em 44 arquivos aprovados; compilação sem erros; chamadas sem autorização recusadas em track-ingest e emissão administrativa de reembolso
 - [ ] Atualização das ferramentas de desenvolvimento (27 alertas na auditoria completa, incluindo Vite/Vitest) — requer avaliar migrações de versão principal; não confundir com as 53 dependências de produção já verificadas
-- [ ] Proteger cadastro de nova chave PIX contra terceiros que conhecem o CPF — aguarda escolha do dono entre aprovação no painel e link original
+- Decisão do dono (17/12/2026): manter o cadastro da nova chave PIX sem confirmação adicional; equipe confere manualmente o nome do recebedor antes de transferir. Risco de terceiros conhecerem o CPF permanece; não tratado como correção de segurança.
 - [ ] Nova verificação profunda — em andamento; aguarda resultado
 
 ## Só login, usuários mais completos e teste de carga (16/12/2026, noite)
