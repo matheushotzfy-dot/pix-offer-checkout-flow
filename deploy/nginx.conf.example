@@ -1,0 +1,64 @@
+# ConX Brasil Express — exemplo de configuração do nginx na VPS.
+#
+# Antes de usar:
+#   1. Troque BACKEND_HOST (3 lugares) pelo endereço do backend, sem "https://".
+#      É o valor de VITE_SUPABASE_URL no arquivo .env do projeto.
+#   2. Gere a pasta do site com `bun install && bun run build:vps` e copie
+#      o conteúdo de dist/ para /var/www/conx.
+#   3. Emita os certificados (ex.: certbot --nginx) para os quatro endereços.
+
+map $http_upgrade $connection_upgrade {
+  default upgrade;
+  ''      close;
+}
+
+# Site do consumidor e painel: a mesma pasta; o próprio site escolhe a tela pelo endereço.
+server {
+  listen 80;
+  server_name conxrastreiosbrasil.com www.conxrastreiosbrasil.com painel.conxrastreiosbrasil.com;
+
+  root /var/www/conx;
+  index index.html;
+
+  # Arquivos com nome único por versão: podem ficar guardados no navegador.
+  location /assets/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    try_files $uri =404;
+  }
+
+  # Qualquer outro caminho (/rastreio/CODIGO, /reembolso, /docs...) devolve o index.html.
+  location / {
+    add_header Cache-Control "no-cache";
+    try_files $uri /index.html;
+  }
+}
+
+# API pública: repassa tudo para o backend (funções, login, dados, arquivos e tempo real).
+server {
+  listen 80;
+  server_name api.conxrastreiosbrasil.com;
+
+  client_max_body_size 25m;
+
+  location / {
+    proxy_pass https://BACKEND_HOST;
+    proxy_set_header Host BACKEND_HOST;
+    proxy_ssl_server_name on;
+    proxy_ssl_name BACKEND_HOST;
+
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    proxy_read_timeout 120s;
+    proxy_send_timeout 120s;
+    proxy_buffering off;
+
+    # Não adicione cabeçalhos de CORS aqui: o backend já envia os dele
+    # e cabeçalhos repetidos fazem o navegador recusar a resposta.
+  }
+}

@@ -1,13 +1,10 @@
-import center from "@/assets/conx/conx-centro.webp.asset.json";
-import dock from "@/assets/conx/conx-doca.webp.asset.json";
-import delivery from "@/assets/conx/conx-entrega.webp.asset.json";
 import { consumerHeading } from "./ConsumerSections";
 import { Reveal } from "./Reveal";
 
 const LEGS: readonly { image: string; alt: string; title: string; text: string }[] = [
-  { image: center.url, alt: "Funcionária de colete conferindo um pacote na esteira de um centro de distribuição", title: "Centro de distribuição", text: "O pacote é conferido, etiquetado e separado conforme o destino." },
-  { image: dock.url, alt: "Caminhões azuis e brancos sendo carregados nas docas de um armazém", title: "Transferência entre unidades", text: "Ele segue de caminhão pelas unidades da rota até chegar à sua região." },
-  { image: delivery.url, alt: "Entregador de uniforme azul entregando uma caixa a uma cliente no portão de casa", title: "Entrega na sua porta", text: "O entregador leva o pacote ao endereço informado na compra." },
+  { image: "/conx/conx-centro.webp", alt: "Funcionária de colete conferindo um pacote na esteira de um centro de distribuição", title: "Centro de distribuição", text: "O pacote é conferido, etiquetado e separado conforme o destino." },
+  { image: "/conx/conx-doca.webp", alt: "Caminhões azuis e brancos sendo carregados nas docas de um armazém", title: "Transferência entre unidades", text: "Ele segue de caminhão pelas unidades da rota até chegar à sua região." },
+  { image: "/conx/conx-entrega.webp", alt: "Entregador de uniforme azul entregando uma caixa a uma cliente no portão de casa", title: "Entrega na sua porta", text: "O entregador leva o pacote ao endereço informado na compra." },
 ];
 
 /** O caminho físico do pacote, com fotos da operação. */

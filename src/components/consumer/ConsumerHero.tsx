@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { CheckCircle2, RotateCcw, Search, ShieldCheck } from "lucide-react";
-import truck from "@/assets/conx/conx-caminhao.webp.asset.json";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CONSUMER_TRACK_INPUT_ID } from "./ConsumerBrand";
@@ -14,7 +13,7 @@ const tab = "h-11 gap-2 font-pro text-sm font-bold";
 export function ConsumerHero() {
   return (
     <section id="rastrear" aria-labelledby="consumidor-titulo" className="public-hero relative isolate scroll-mt-20 overflow-hidden">
-      <img src={truck.url} alt="Caminhão azul e branco com a marca ConX Brasil Express na lateral, em uma rodovia ao pôr do sol" width={1536} height={1024} decoding="async" className="h-52 w-full object-cover object-[70%_center] sm:h-72 lg:absolute lg:inset-0 lg:-z-20 lg:h-full" />
+      <img src="/conx/conx-caminhao.webp" alt="Caminhão azul e branco com a marca ConX Brasil Express na lateral, em uma rodovia ao pôr do sol" width={1536} height={1024} decoding="async" className="h-52 w-full object-cover object-[70%_center] sm:h-72 lg:absolute lg:inset-0 lg:-z-20 lg:h-full" />
       <div className="public-hero-shade absolute inset-0 -z-10 hidden lg:block" aria-hidden />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-8 sm:px-6 lg:py-20">
         <div className="min-w-0 lg:max-w-[34rem]">

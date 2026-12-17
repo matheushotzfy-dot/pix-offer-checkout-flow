@@ -9,7 +9,10 @@ export const ENDPOINT = `${apiOrigin()}${INGEST_PATH}`;
 export const TRACKING_ORIGIN = siteOrigin();
 
 /** Endereços aceitos num link colado: o atual, o domínio próprio e o antigo, para quem já integrou. */
-const ACCEPTED_ORIGINS: readonly string[] = [ENDPOINT, PUBLIC_API_URL, LEGACY_API_URL].flatMap((value) => {
+const PROJECT_ID = String(import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "").trim();
+/** Endereço direto do backend, mesmo quando a build da VPS aponta VITE_SUPABASE_URL para o proxy. */
+const DIRECT_BACKEND_URL = /^[a-z0-9]+$/.test(PROJECT_ID) ? `https://${PROJECT_ID}.supabase.co` : "";
+const ACCEPTED_ORIGINS: readonly string[] = [ENDPOINT, PUBLIC_API_URL, LEGACY_API_URL, DIRECT_BACKEND_URL].flatMap((value) => {
   try { return [new URL(value).origin]; } catch { return []; }
 });
 

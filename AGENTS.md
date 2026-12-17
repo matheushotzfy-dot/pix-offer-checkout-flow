@@ -20,7 +20,7 @@
 - Offer prices live in `src/data/product.ts` (UI) and are re-validated in `create-order` `OFFER_DEFS` and `_shared/shipping-brand.ts`; change all three together, because the server reprices orders and e-mails resolve offers by price.
 - Offers differ by `quantity` (number of product kits); server-side code resolves an order's offer by `offer_type`, then by price (offer + shipping), then by base quantity, because historical orders folded order-bump units into `quantity`.
 - Edge functions build public links and e-mail images from `SITE_URL` in `_shared/shipping-brand.ts` (env `PUBLIC_SITE_URL`, falling back to the project URL); never hardcode a domain in a function, because the project was remixed from another store's domain.
-- E-mail product images are plain JPGs in `public/email/` (public storage buckets are blocked on this backend); app images use Lovable Assets pointers in the current product's folder under `src/assets/` (imported only through `src/data/product.ts`), because swapping products should touch one data file.
+- E-mail product images are plain JPGs in `public/email/` (public storage buckets are blocked on this backend); site photos are static in `public/conx/` (VPS has no asset CDN), legacy images use Assets pointers (imported only through `src/data/product.ts`), because swapping products should touch one data file.
 - Meta Pixel inits once with `{agent: "lovable"}`; browser mirrors CAPI with the same id (IC at checkout open, AddPaymentInfo `api_<order>` from generate-pix, Purchase `purchase_<order>` from webhooks); test_event_code only on test traffic, so real sales never land in Test Events.
 - The browser pixel id is the `META_PIXEL_ID` constant in `src/lib/pixel.ts` (empty means no pixel loads; legacy cache keys are purged); the CAPI reads pixel/token from `configurations` first, so change both together when the pixel changes, because a stale cached id kept firing a previous store's pixel.
 - Gateway and Meta credentials live in the admin-only `configurations` table, which every function reads before env secrets, so the panel can rotate them without redeploys.
@@ -39,4 +39,4 @@
 - Detect and label five-print kits from persisted tail `colors`, accepting past sets to preserve history; flash kits via `flashKitsFor`.
 - Mangofy/Flow webhooks re-read the charge via provider API before forwarding to `veopag-webhook`; postbacks are unsigned.
 
-- Host routing: only `src/lib/host.ts` (`hostKind`) and the route tables in `src/App.tsx`; link with `consumerHomePath()`/`adminPath()`, never literal paths, because one build serves consumer domain, `painel.` and preview.
+- Host routing: only `src/lib/host.ts` + route tables in `src/App.tsx`; VPS build is `bun run build:vps` + `deploy/`, because one build serves all hosts.
