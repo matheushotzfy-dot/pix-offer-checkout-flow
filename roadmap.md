@@ -322,3 +322,6 @@
 - [x] Verificação profunda: 18 de 25 pontos corrigidos (retornos de pagamento da loja antiga desligados, dados fora dos registros)
 - [ ] Decidir se o rastreio por CPF deve pedir mais uma confirmação (CEP ou código) — aguarda o dono
 - [ ] Publicar o site — aguarda o dono
+
+## Sem lembretes de PIX (17/12/2026)
+- [x] Desligar o lembrete de PIX e a "última chamada"; nenhum envio agendado além da conclusão de reembolsos

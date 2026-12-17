@@ -2,10 +2,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.104.0";
 import { authorizeEmailRequest } from "../_shared/email-auth.ts";
 import { dispatchPixEmail } from "../_shared/pix-email.ts";
 import { PIX_REMINDER_DELAY_MS } from "../_shared/pix-email-rules.ts";
+import { legacyStoreClosed } from "../_shared/legacy-store.ts";
 const corsHeaders = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Tracking-only platform: no PIX notice or reminder is ever sent (owner's rule).
+  const closed = legacyStoreClosed();
+  if (closed) return closed;
   if (!await authorizeEmailRequest(req)) return json({ error: "Unauthorized" }, 401);
   try {
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);

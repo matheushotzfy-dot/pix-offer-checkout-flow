@@ -3,6 +3,7 @@ import { authorizeEmailRequest } from "../_shared/email-auth.ts";
 import { sendSiteEmail } from "../_shared/site-email.ts";
 import { orderBaseUnits, kitOrderLabel, hasFiveBump, fiveOrderLabel } from "../_shared/umbrella-bump.ts";
 import { emailHeaders } from "../_shared/email-headers.ts";
+import { legacyStoreClosed } from "../_shared/legacy-store.ts";
 // Edge function: pix-lastcall
 // Envia um e-mail de "última chance" (2ª tentativa) via Twilio para pedidos com PIX
 // gerado e NÃO pago em um dia específico (padrão: ontem, fuso America/Sao_Paulo).
@@ -116,6 +117,9 @@ const ORDER_FIELDS =
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Tracking-only platform: no PIX notice or reminder is ever sent (owner's rule).
+  const closed = legacyStoreClosed();
+  if (closed) return closed;
   if (!await authorizeEmailRequest(req)) return jsonResponse({ error: "Unauthorized" }, 401);
 
   if (!TWILIO_ENABLED) return jsonResponse({ ok: true, skipped: "email_disabled" });
