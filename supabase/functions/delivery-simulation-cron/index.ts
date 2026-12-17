@@ -121,9 +121,9 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   const limit = Math.min(Number(url.searchParams.get("limit") ?? 100), 300);
 
-  // Modo manual/teste: { order_id, stage: arrival|failed|refund, to_override }
-  // envia um único e-mail sem marcar o pedido — usado para validar o layout.
-  let manual: { order_id?: string; stage?: string; to_override?: string; dry_run?: boolean } = {};
+  // Modo manual: { order_id, stage: arrival|failed|refund, dry_run } — o aviso vai somente
+  // para o e-mail salvo no pedido; use dry_run para conferir o layout sem enviar.
+  let manual: { order_id?: string; stage?: string; dry_run?: boolean } = {};
   if (req.method === "POST") {
     try { manual = await req.json(); } catch { /* corpo vazio = execução do cron */ }
   }
@@ -135,11 +135,11 @@ Deno.serve(async (req) => {
     const t = stage === "failed" || stage === "failed2" ? tplFailed(one, code, stage === "failed2" ? 2 : 1) : stage === "refund" ? tplRefund(one, code) : tplArrival(one, code);
     if (manual.dry_run) return jsonResponse({ ok: true, dry_run: true, subject: t.subject, html: t.html, delivered: Boolean(one.delivered_at) });
     if (one.delivered_at) return jsonResponse({ ok: true, skipped: "delivered" });
-    if (one.is_test && !manual.to_override) return jsonResponse({ error: "Informe destinatário de teste" }, 400);
+    if (one.is_test) return jsonResponse({ ok: true, skipped: "test_order" });
+    if (!one.customer_email) return jsonResponse({ error: "no email" }, 400);
     if (!TWILIO_ENABLED) return jsonResponse({ ok: true, skipped: "email_disabled" });
-    const target = { ...one, customer_email: manual.to_override || one.customer_email };
-    const ok = await sendEmail(target, t.subject, t.html, `delivery_${stage}_manual`);
-    return jsonResponse({ ok, manual: true, stage, sent_to: target.customer_email });
+    const ok = await sendEmail(one, t.subject, t.html, `delivery_${stage}_manual`);
+    return jsonResponse({ ok, manual: true, stage });
   }
 
 

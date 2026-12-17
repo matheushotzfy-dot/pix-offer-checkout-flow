@@ -9,9 +9,9 @@ Deno.serve(async (req) => {
   if (!await authorizeEmailRequest(req)) return json({ error: "Unauthorized" }, 401);
   try {
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    let body: { order_id?: string; to_override?: string; stage?: "generated" | "recovery"; dry_run?: boolean } = {};
+    let body: { order_id?: string; stage?: "generated" | "recovery"; dry_run?: boolean } = {};
     if (req.method === "POST") { try { body = await req.json(); } catch { /* Schedule body may be empty. */ } }
-    if (body.order_id) return json(await dispatchPixEmail(db, body.order_id, body.stage ?? "recovery", body.to_override, Boolean(body.dry_run)));
+    if (body.order_id) return json(await dispatchPixEmail(db, body.order_id, body.stage ?? "recovery", Boolean(body.dry_run)));
     const now = Date.now();
     const oldest = new Date(now - 24 * 60 * 60 * 1000).toISOString();
     const due = new Date(now - PIX_REMINDER_DELAY_MS).toISOString();
@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     let sent = 0, failed = 0;
     for (const stage of ["generated", "recovery"] as const) {
       for (const order of (stage === "generated" ? generated.data : recovery.data) ?? []) {
-        const result = await dispatchPixEmail(db, order.id, stage, undefined, Boolean(body.dry_run));
+        const result = await dispatchPixEmail(db, order.id, stage, Boolean(body.dry_run));
         if (!result.ok) failed++; else if (!("skipped" in result) && !body.dry_run) sent++;
       }
     }

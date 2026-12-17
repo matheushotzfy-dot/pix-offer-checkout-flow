@@ -38,42 +38,41 @@ export function pixEmailContent(order: PixEmailOrder, stage: PixEmailStage) {
   return { subject: `Pedido ${code} — ${title}`, html, text };
 }
 
-/** Conditional claims prevent overlapping cron/generated calls from double-sending. */
-export async function dispatchPixEmail(db: SupabaseClient, orderId: string, stage: PixEmailStage, toOverride?: string, dryRun = false) {
+/**
+ * Conditional claims prevent overlapping cron/generated calls from double-sending.
+ * The recipient is always the order's saved e-mail: the PIX link carries the order's
+ * access token, so no caller may redirect it to another address.
+ */
+export async function dispatchPixEmail(db: SupabaseClient, orderId: string, stage: PixEmailStage, dryRun = false) {
   const { data, error } = await db.from("orders").select("*").eq("id", orderId).maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return { ok: false, skipped: "not_found" };
   const order = data as PixEmailOrder;
-  if (!canSendPixEmail(order, stage, new Date(), Boolean(toOverride))) return { ok: true, skipped: "ineligible" };
+  if (!canSendPixEmail(order, stage, new Date(), false)) return { ok: true, skipped: "ineligible" };
   const content = pixEmailContent(order, stage);
   if (dryRun) return { ok: true, dry_run: true, ...content };
   if (!TWILIO_ENABLED) return { ok: true, skipped: "email_disabled" };
   const field = stage === "generated" ? "pix_generated_email_sent_at" : "pix_recovery_email_sent_at";
   const claim = new Date().toISOString();
-  if (!toOverride) {
-    const expired = new Date(Date.now() - 2 * 60 * 1000).toISOString();
-    const claimed = await db.from("orders").update({ pix_email_claim_at: claim }).eq("id", orderId)
-      .in("status", ["pending", "waiting_payment"]).is(field, null)
-      .or(`pix_email_claim_at.is.null,pix_email_claim_at.lt.${expired}`).select("id").maybeSingle();
-    if (claimed.error) throw new Error(claimed.error.message);
-    if (!claimed.data) return { ok: true, skipped: "claimed_or_paid" };
-  }
+  const expired = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+  const claimed = await db.from("orders").update({ pix_email_claim_at: claim }).eq("id", orderId)
+    .in("status", ["pending", "waiting_payment"]).is(field, null)
+    .or(`pix_email_claim_at.is.null,pix_email_claim_at.lt.${expired}`).select("id").maybeSingle();
+  if (claimed.error) throw new Error(claimed.error.message);
+  if (!claimed.data) return { ok: true, skipped: "claimed_or_paid" };
   try {
     // Re-read payment immediately before talking to Twilio; a paid order must not be reminded.
     const current = await db.from("orders").select("status").eq("id", orderId).single();
     if (current.error) throw new Error(current.error.message);
     if (!["pending", "waiting_payment"].includes(current.data.status)) return { ok: true, skipped: "paid_or_canceled" };
-    const response = await sendSiteEmail({ ...content, to: [toOverride || order.customer_email], reply_to: REPLY_TO,
-      subject: `${toOverride ? "[TESTE — sem cobrança real] " : ""}${content.subject}`,
+    const response = await sendSiteEmail({ ...content, to: [order.customer_email], reply_to: REPLY_TO,
       headers: emailHeaders(`pix-${stage}-${order.id}`, stage === "recovery" ? REPLY_TO : undefined), tags: [{ name: "type", value: `pix_${stage}` }] });
     const result = await response.json();
     if (!response.ok) return { ok: false, status: response.status, details: result };
-    if (!toOverride) {
-      const saved = await db.from("orders").update({ [field]: new Date().toISOString() }).eq("id", orderId).eq("pix_email_claim_at", claim);
-      if (saved.error) throw new Error(saved.error.message);
-    }
+    const saved = await db.from("orders").update({ [field]: new Date().toISOString() }).eq("id", orderId).eq("pix_email_claim_at", claim);
+    if (saved.error) throw new Error(saved.error.message);
     return { ok: true, ...result };
   } finally {
-    if (!toOverride) await db.from("orders").update({ pix_email_claim_at: null }).eq("id", orderId).eq("pix_email_claim_at", claim);
+    await db.from("orders").update({ pix_email_claim_at: null }).eq("id", orderId).eq("pix_email_claim_at", claim);
   }
 }

@@ -7,7 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { BODY_MAX, uploadSupportImage, useSignedUrl, validateReply, type SupportMessage, type SupportTicket } from "@/lib/support";
+import { BODY_MAX, uploadSupportImage, useAttachmentUrl, validateReply, type SupportMessage, type SupportTicket } from "@/lib/support";
 import { ImagePicker } from "./ImagePicker";
 
 export interface TicketThreadProps {
@@ -17,7 +17,7 @@ export interface TicketThreadProps {
 }
 
 const Attachment = ({ path }: { path: string }) => {
-  const url = useSignedUrl(path);
+  const url = useAttachmentUrl(path);
   const [open, setOpen] = useState(false);
   if (!url) return <div className="mt-2 h-24 w-32 animate-pulse rounded-md bg-muted" />;
   return (

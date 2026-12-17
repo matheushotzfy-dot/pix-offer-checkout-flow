@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
   if (!TWILIO_ENABLED) return jsonResponse({ ok: true, skipped: "email_disabled" });
 
 
-  let body: { order_id?: string; force?: boolean; to_override?: string };
+  let body: { order_id?: string; force?: boolean };
   try { body = await req.json(); } catch { return jsonResponse({ error: "invalid json" }, 400); }
   if (!body.order_id) return jsonResponse({ error: "order_id required" }, 400);
 
@@ -58,21 +58,22 @@ Deno.serve(async (req) => {
     .maybeSingle();
 
   if (error || !order) return jsonResponse({ error: "order not found" }, 404);
-  if (!canSendOrderConfirmation(order, Boolean(body.to_override))) return jsonResponse({ ok: true, skipped: "not_paid_or_test" });
+  if (!canSendOrderConfirmation(order, false)) return jsonResponse({ ok: true, skipped: "not_paid_or_test" });
   if (order.confirmation_email_sent_at && !body.force) {
     return jsonResponse({ ok: true, skipped: "already sent" });
   }
   if (!order.customer_email) return jsonResponse({ error: "no email" }, 400);
 
   const trackingCode = shipmentId(order).slice(0, 8).toUpperCase();
-  const recipient = body.to_override || order.customer_email;
+  // O destinatário é sempre o e-mail salvo no pedido; o chamador não escolhe outro.
+  const recipient = order.customer_email;
 
   const offerId = resolveOfferId(order);
   const res = await sendSiteEmail({
       from: FROM_EMAIL,
       to: [recipient],
       reply_to: REPLY_TO,
-      subject: `${body.to_override ? "[TESTE — sem cobrança real] " : ""}${buildSubject(order)}`,
+      subject: buildSubject(order),
       html: buildHtml(order),
       text: buildText(order),
       headers: emailHeaders(order.id),
@@ -88,14 +89,12 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Twilio failed", status: res.status, details: responseBody }, 502);
   }
 
-  if (!body.to_override) {
-    await supabase
-      .from("orders")
-      .update({ confirmation_email_sent_at: new Date().toISOString() })
-      .eq("id", order.id);
-  }
+  await supabase
+    .from("orders")
+    .update({ confirmation_email_sent_at: new Date().toISOString() })
+    .eq("id", order.id);
 
   console.log("send-order-email OK", { order_id: order.id, to: maskEmail(recipient) });
   const accepted = JSON.parse(responseBody) as { operation_id?: string };
-  return jsonResponse({ ok: true, provider: "twilio", operation_id: accepted.operation_id, tracking_code: trackingCode, sent_to: recipient });
+  return jsonResponse({ ok: true, provider: "twilio", operation_id: accepted.operation_id, tracking_code: trackingCode, sent_to: maskEmail(recipient) });
 });

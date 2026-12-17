@@ -64,16 +64,27 @@ export async function uploadSupportImage(userId: string, file: File): Promise<st
   return path;
 }
 
-/** URL assinada (1 h) para exibir anexos do bucket privado. */
-export function useSignedUrl(path: string | null): string | null {
+/**
+ * Baixa o anexo com a sessão de quem está vendo e devolve um endereço local (blob:).
+ * Nenhum link compartilhável é emitido: cada leitura passa pelas regras de acesso
+ * e o endereço deixa de valer quando a tela fecha.
+ */
+export function useAttachmentUrl(path: string | null): string | null {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!path) { setUrl(null); return; }
     let alive = true;
-    supabase.storage.from(BUCKET).createSignedUrl(path, 3600).then(({ data }) => {
-      if (alive) setUrl(data?.signedUrl ?? null);
+    let local: string | null = null;
+    supabase.storage.from(BUCKET).download(path).then(({ data, error }) => {
+      if (!alive || error || !data) return;
+      local = URL.createObjectURL(data);
+      setUrl(local);
     });
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+      if (local) URL.revokeObjectURL(local);
+      setUrl(null);
+    };
   }, [path]);
   return url;
 }

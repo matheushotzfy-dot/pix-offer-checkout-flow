@@ -3,6 +3,7 @@
 // Used for both client-triggered events (InitiateCheckout) and webhook-triggered (Purchase).
 // Every attempt (success or failure) is recorded in public.capi_event_logs for auditing.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.104.0";
+import { legacyStoreClosed } from "../_shared/legacy-store.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -340,6 +341,9 @@ function logKeyFor(eventId: string, target: PixelTarget): string {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Loja desativada: ninguém de fora pode enviar eventos de compra à conta de anúncios.
+  const closed = legacyStoreClosed();
+  if (closed) return closed;
 
   const targets = await resolveTargets();
   const TEST_EVENT_CODE = Deno.env.get("META_TEST_EVENT_CODE") || undefined;
