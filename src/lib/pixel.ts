@@ -96,7 +96,7 @@ export function initMetaPixel(): Promise<string | null> {
       // navegador enviar Advanced Matching em TODOS os eventos, o que eleva
       // a qualidade de correspondência do lado do browser (não só da CAPI).
       const am = advancedMatching();
-      window.fbq?.("init", pixelId, am, { agent: "lovable" });
+      window.fbq?.("init", pixelId, am);
       return pixelId;
     } catch {
       return null;

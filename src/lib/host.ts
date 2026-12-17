@@ -2,7 +2,7 @@
  * Roteamento por domínio: único lugar que decide o que cada endereço abre.
  *
  * - "panel": hostname começa com "painel." → "/" é o painel administrativo.
- * - "preview": Lovable e localhost → comportamento de teste ("/" entra, /consumidor, /paineladmin).
+ * - "preview": localhost → comportamento de teste ("/" entra, /consumidor, /paineladmin).
  * - "consumer": qualquer outro domínio → "/" é a página do consumidor, sem login nem painel.
  *
  * O domínio só escolhe a tela. Quem protege o painel continua sendo o login
@@ -14,7 +14,7 @@ export type HostKind = "panel" | "preview" | "consumer";
 export const PANEL_PREFIX = "painel.";
 /** Endereços de teste: mantêm as rotas como sempre foram. */
 const PREVIEW_HOSTS = ["localhost", "127.0.0.1", "[::1]", "::1"] as const;
-const PREVIEW_SUFFIXES = [".lovable.app", ".lovableproject.com", ".lovableproject-dev.com", ".gpt-eng.com", ".gptengineer.run", ".localhost"] as const;
+const PREVIEW_SUFFIXES = [".localhost"] as const;
 
 const currentHostname = (): string => (typeof window === "undefined" ? "localhost" : window.location.hostname);
 
@@ -31,7 +31,7 @@ export const consumerHomePath = (kind: HostKind = hostKind()): string => (kind =
 /** Onde fica o painel administrativo neste endereço. */
 export const adminPath = (kind: HostKind = hostKind()): string => (kind === "panel" ? "/" : "/paineladmin");
 
-/** Endereços de produção: o site roda numa VPS própria, fora do Lovable. */
+/** Endereços de produção: o site roda na VPS própria. */
 export const PUBLIC_SITE_URL = "https://conxrastreiosbrasil.com";
 export const ADMIN_URL = "https://painel.conxrastreiosbrasil.com";
 /** Proxy na VPS que repassa para o backend: `${PUBLIC_API_URL}/functions/v1/<função>`. */

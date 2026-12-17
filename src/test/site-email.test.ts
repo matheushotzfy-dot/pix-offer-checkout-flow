@@ -26,7 +26,8 @@ describe("Somente Twilio envia os e-mails do site", () => {
     const response = await sendSiteEmail(mail);
     expect(response.status).toBe(502);
     expect((await response.json()).error).toBe("twilio_email_failed");
-    expect(fetch.mock.calls[0][0]).toBe("https://connector-gateway.lovable.dev/udc_twilio_email_2/v1/Emails");
+    expect(fetch.mock.calls[0][0]).toBe("https://comms.twilio.com/v1/Emails");
+    expect(fetch.mock.calls[0][1].headers.Authorization).toMatch(/^Basic /);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
   it("registra a operação aceita pela Twilio sem chamar Resend", async () => {

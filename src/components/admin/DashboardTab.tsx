@@ -754,7 +754,7 @@ const DashboardTab = () => {
           </ChartCard>
 
           <p className="text-[11px] text-stone text-center">
-            {data.totalRowsScanned} pedidos analisados · dados em tempo real via Lovable Cloud
+            {data.totalRowsScanned} pedidos analisados · dados em tempo real
           </p>
         </>
       )}

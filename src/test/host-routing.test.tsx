@@ -27,10 +27,9 @@ describe("tipo do endereço", () => {
     expect(hostKind("conxrastreiosbrasil.com")).toBe("consumer");
     expect(hostKind("www.conxrastreiosbrasil.com")).toBe("consumer");
     expect(hostKind("localhost")).toBe("preview");
-    expect(hostKind("id-preview--abc.lovable.app")).toBe("preview");
-    expect(hostKind("abc.lovableproject.com")).toBe("preview");
+    expect(hostKind("app.localhost")).toBe("preview");
     // Um domínio que só termina parecido não é endereço de teste.
-    expect(hostKind("evil-lovable.app")).toBe("consumer");
+    expect(hostKind("evil-localhost.com")).toBe("consumer");
   });
 
   it("aponta a página do consumidor e o painel para o caminho certo em cada endereço", () => {

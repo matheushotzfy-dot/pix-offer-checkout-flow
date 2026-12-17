@@ -6,7 +6,7 @@
 //   3) existem 15+ pedidos com PIX gerado e nenhum pago na última hora
 //      (sinal de que o pagamento não está sendo confirmado).
 //
-// Aceita chamada de cron (Bearer LOVABLE_CRON_SECRET) ou execução manual do
+// Aceita chamada de cron (Bearer CRON_SECRET ou service_role) ou execução manual do
 // painel (Bearer JWT de admin), sempre respondendo JSON com o diagnóstico.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.104.0";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";

@@ -433,7 +433,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  const payload: Record<string, unknown> = { data: [event], partner_agent: "lovable" };
+  const payload: Record<string, unknown> = { data: [event] };
   // Só pedidos/visitas de teste (?test=1) vão para "Eventos de teste": vendas
   // reais nunca recebem o código, mesmo com META_TEST_EVENT_CODE configurado.
   if (TEST_EVENT_CODE && body.test_event === true) payload.test_event_code = TEST_EVENT_CODE;

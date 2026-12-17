@@ -102,7 +102,7 @@ export const AppRoutes = ({ host = hostKind() }: { host?: HostKind }) => (
       </Routes>
     ) : (
       <Routes>
-        {/* Lovable e localhost: comportamento de teste, com a tela de entrar em "/". */}
+        {/* localhost: comportamento de teste, com a tela de entrar em "/". */}
         <Route path="/" element={<Auth />} />
         {["/login", "/cadastro", "/app"].map((path) => <Route key={path} path={path} element={home} />)}
         <Route path="/paineladmin" element={<AdminPanel />} />

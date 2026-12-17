@@ -1,22 +1,19 @@
 /**
- * Envio de e-mail pela API de e-mail da Twilio: direto com credenciais
- * próprias (VPS) ou pelo gateway de conexões do Lovable.
+ * Envio de e-mail pela API de e-mail da Twilio, direto com as credenciais
+ * do servidor (Basic Auth).
  *
  * Twilio é o único provedor em produção. Quem chama entrega assunto,
  * HTML e texto já prontos, e a única diferença é o provedor que entrega.
  *
- * As credenciais ficam na conexão da Twilio; a função só vê a chave do
- * gateway, nunca a chave da Twilio.
  */
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/udc_twilio_email_2";
 /** API de e-mail da Twilio, chamada direto quando o servidor tem credenciais próprias (VPS). */
 const TWILIO_EMAIL_URL = "https://comms.twilio.com/v1/Emails";
 
 /**
- * Fora do Lovable usa credenciais próprias da Twilio, por Basic Auth:
+ * Credenciais próprias da Twilio, por Basic Auth:
  * TWILIO_API_KEY_SID + TWILIO_API_KEY_SECRET (recomendado) ou
- * TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN. Sem elas, usa o gateway do Lovable.
+ * TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN.
  */
 function twilioAuth(): { url: string; headers: Record<string, string> } {
   const user = Deno.env.get("TWILIO_API_KEY_SID") || Deno.env.get("TWILIO_ACCOUNT_SID");
@@ -24,15 +21,7 @@ function twilioAuth(): { url: string; headers: Record<string, string> } {
   if (user && pass) {
     return { url: TWILIO_EMAIL_URL, headers: { Authorization: `Basic ${btoa(`${user}:${pass}`)}` } };
   }
-  const lovableKey = Deno.env.get("LOVABLE_API_KEY");
-  const connectionKey = Deno.env.get("UDC_TWILIO_EMAIL_2_API_KEY");
-  if (!lovableKey || !connectionKey) {
-    throw new Error("Twilio não configurada: defina TWILIO_API_KEY_SID e TWILIO_API_KEY_SECRET");
-  }
-  return {
-    url: `${GATEWAY_URL}/v1/Emails`,
-    headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": connectionKey },
-  };
+  throw new Error("Twilio não configurada: defina TWILIO_API_KEY_SID e TWILIO_API_KEY_SECRET");
 }
 declare const Deno: { env: { get(name: string): string | undefined } };
 
