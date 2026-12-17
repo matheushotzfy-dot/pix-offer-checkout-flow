@@ -6,6 +6,7 @@ import { RefundLink } from "@/components/RefundLink";
 import { RefundStatus } from "@/components/refund/RefundStatus";
 import type { RefundRequest } from "@/lib/refund";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { parseTrackQuery } from "@/lib/trackQuery";
 import {
   ArrowLeft, Search, Loader2, Package, Truck, MapPin, CheckCircle2,
   AlertCircle, RotateCcw, Wallet, Building2, Clock, ShieldCheck,
@@ -177,7 +178,9 @@ const Rastreio = () => {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    search(query);
+    // Mesma leitura da página do consumidor: aceita espaços, minúsculas e CPF só com números.
+    const parsed = parseTrackQuery(query);
+    search(parsed.kind === "invalid" ? query : parsed.value);
   };
 
   const fullTimeline = useMemo(() => {

@@ -336,3 +336,5 @@
 - [x] Melhorar a parte de usuários do painel — lista com resumo e filtro por situação; ficha com envios primeiro e aba Resumo; conferida em 1280, 390 e 320 px
 - [x] Conferir o rastreio no celular (390, 360 e 320 px) com pedidos simulados: novo, trânsito, ausência, entregue, reembolso, não encontrado e mapa fora do ar; corrigidos zoom do campo no iPhone, mapa sem limite de espera e nome da transportadora
 - [ ] Conferir em um aparelho real (iPhone/Android) — a conferência foi em navegador simulado
+
+- [x] Nova página /consumidor profissional (azul, por decisão do dono em 17/12): busca por CPF ou código, botão de reembolso, barra fixa no celular.
